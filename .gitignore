@@ -1,4 +1,4 @@
-.pixi/
+mac/.venv/
 .env
 .runtime/
 build/

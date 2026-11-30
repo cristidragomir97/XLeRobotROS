@@ -1,0 +1,15 @@
+# Native Linux X11/Xwayland and DRM rendering. GPU support varies by host.
+services:
+  robot:
+    devices: !override
+      - /dev/dri:/dev/dri
+    volumes: !override
+      - ./.runtime/lean:/run/xlerobot
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    environment:
+      DISPLAY: ${DISPLAY}
+      XLEROBOT_CONTAINER_VIEWER: "true"
+      MUJOCO_GL: egl
+      PYOPENGL_PLATFORM: egl
+      GALLIUM_DRIVER: null
+      LD_LIBRARY_PATH: null

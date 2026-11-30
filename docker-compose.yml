@@ -1,35 +1,47 @@
 name: xlerobot
 services:
-  ros-dev:
-    image: xlerobot:jazzy
+  robot:
+    image: ${XLEROBOT_IMAGE:-xlerobot:jazzy}
     build:
       context: .
       dockerfile: docker/Dockerfile
-      args:
-        ROS_RENDERING_IMAGE: ${XLEROBOT_RENDERING_IMAGE:-multiros:jazzy-rendering}
     init: true
-    tty: true
-    stdin_open: true
-    ports:
-      - "127.0.0.1:${XLEROBOT_DASHBOARD_PORT:-8889}:8888"
+    stop_signal: SIGINT
+    stop_grace_period: 60s
+    command:
+      - ros2
+      - launch
+      - xlerobot_sim
+      - sim_${XLEROBOT_CONFIGURATION:-standard}.launch.py
+      - headless:=true
+      - rviz:=false
+      - runtime:=/run/xlerobot
+      - io_runtime:=/run/xlerobot-io
+      - map_dir:=/var/lib/xlerobot/maps
+      - upstream:=/opt/xlerobot_ws/upstream/simulation/mujoco
+      - world_assets:=/opt/xlerobot-assets/robocasa
+      - world:=${XLEROBOT_WORLD:-apartment}
+      - odometry:=${XLEROBOT_ODOMETRY:-wheel}
+      - mode:=${XLEROBOT_MODE:-mapping}
+      - nav:=${XLEROBOT_NAV:-true}
+      - camera_rate:=${XLEROBOT_CAMERA_RATE:-15.0}
     environment:
       ROS_DOMAIN_ID: ${XLEROBOT_ROS_DOMAIN_ID:-185}
       RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
-      # Offscreen sensor rendering; interactive windows stay on the host.
       MUJOCO_GL: ${XLEROBOT_MUJOCO_GL:-egl}
+      EGL_PLATFORM: surfaceless
+      DISPLAY: ${DISPLAY:-:0}
+      XLEROBOT_CONTAINER_VIEWER: "true"
+      GALLIUM_DRIVER: d3d12
+      LD_LIBRARY_PATH: /usr/lib/wsl/lib
+      PYOPENGL_PLATFORM: egl
       XLEROBOT_VISUAL_MESHES: ${XLEROBOT_VISUAL_MESHES:-simplified}
       XLEROBOT_RENDER_QUALITY: ${XLEROBOT_RENDER_QUALITY:-fast}
-      EGL_PLATFORM: surfaceless
-      # Keep generated MJCF paths resolvable from the shared runtime on the host.
-      XLEROBOT_WORLD_ASSETS: /workspace/xlerobot/assets/robocasa
-      # Bind-mounted source wins over the image copy during development.
-      PYTHONPATH: /workspace/xlerobot/src/xlerobot_sim:/opt/xlerobot-python/lib/python3.12/site-packages
+    devices:
+      - /dev/dxg:/dev/dxg
     volumes:
-      - .:/workspace/xlerobot
-      - xlerobot-build:/workspace/xlerobot/build
-      - xlerobot-install:/workspace/xlerobot/install
-      - xlerobot-log:/workspace/xlerobot/log
-volumes:
-  xlerobot-build:
-  xlerobot-install:
-  xlerobot-log:
+      - ./.runtime/lean:/run/xlerobot
+      - /usr/lib/wsl:/usr/lib/wsl:ro
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+    tmpfs:
+      - /run/xlerobot-io:size=16m

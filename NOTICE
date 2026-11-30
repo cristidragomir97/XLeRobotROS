@@ -24,15 +24,17 @@ Cart alignment and connector height fits are recorded in cart_mount.yaml.
 
 Complete cart, arm-mount, head and wrist-camera visuals are restored from
 the pinned upstream simulation/Maniskill/assets/xlerobot URDF and meshes.
-The furnished home layout and preparation helpers are adapted from mr_handy.
+The furnished home and apartment layouts and preparation helpers are adapted
+from mr_handy and locally authored geometry.
 RoboCasa-compatible Lightwheel assets are attributed to NVIDIA / Lightwheel,
 licensed CC-BY-4.0; selected source/prepared files, license and pinned provenance
 are retained under assets/robocasa.
 
-Robocore Viz browser dashboard and bridge are vendored from the Mr Handy
-package, originally based on Dheera Venkatraman's ROSboard and Robocore's
-base101 fork. Its BSD license, third-party notices and extraction provenance
-are retained in src/robocore_viz/LICENSE and PROVENANCE.md.
+The native capped GLFW viewer derives from multiROS at commit
+2ef5a90f8e7521348516e1b1d38175c7ce6755a6 (Apache-2.0). Its source
+provenance is recorded in tools/xlerobot_viewer/PROVENANCE.md.
+The WSL and lighter rendering base and GL check derive from the same pinned
+multiROS revision; see docker/rendering/PROVENANCE.md and LICENSE.
 
 LeKiwi ROS 2 and sts_hardware_interface by Aditya Kamath (Kamath Robotics)
 are retained as pinned Git submodules under dependencies/lekiwi_ros2. Their

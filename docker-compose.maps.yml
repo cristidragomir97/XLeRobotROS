@@ -1,0 +1,7 @@
+# Opt in to saved RTAB-Map databases for localization across container restarts.
+services:
+  robot:
+    volumes:
+      - xlerobot-maps:/var/lib/xlerobot/maps
+volumes:
+  xlerobot-maps:

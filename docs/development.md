@@ -1,100 +1,69 @@
 # Development
 
-The shared runner lives in the pinned `tools/multiros` submodule. Pixi tasks
-call it through `scripts/robot.py`. `[tool.multiros]` in `pixi.toml` owns this robot's source
-paths, colcon package list, runtime configuration and checks.
+The default Compose service runs the installed ROS overlay in the robot image.
+Use `docker-compose.dev.yml` only when editing source or rebuilding images. A
+fresh checkout needs the pinned submodules for its first image build; see the
+[README](../README.md). Default RTAB-Map databases are discarded with the
+container; use [saved maps](wsl.md#worlds-and-maps) only when needed.
 
 ```bash
-pixi run setup                 # initialize pinned source modules
-pixi run images                # rebuild shared and robot images
-pixi run up                    # build/start the runtime
-pixi run build                 # rebuild the ROS workspace
-pixi run build xlerobot_sim    # selected packages
-pixi run exec                  # sourced ROS shell
-pixi run status
-pixi run logs
-pixi run down
+# Build the robot image after changing source or image dependencies.
+docker compose -f docker-compose.yml -f docker-compose.dev.yml build robot
+# Start with source and build/install/log mounts while developing.
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d robot
+# Stop with the same project files.
+docker compose -f docker-compose.yml -f docker-compose.dev.yml down
 ```
 
-Source is bind-mounted. Build/install/log use project-specific volumes. Host
-Pixi only needs Python; `pixi run view` enters the optional MuJoCo environment.
-Use `MULTIROS_ROOT` only when deliberately testing another shared-core checkout.
+To run ROS commands inside the service, source Jazzy and the image overlay:
+
+```bash
+docker compose exec robot bash
+source /opt/ros/jazzy/setup.bash
+source /opt/xlerobot_ws/install/setup.bash
+ros2 control list_controllers
+```
+
+For a local C++ or package rebuild, run `colcon build` from
+`/workspace/xlerobot` in the development service, selecting the changed
+packages. The development override mounts `build`, `install` and `log` volumes;
+restart the service after a build so its entrypoint sources the local overlay.
+Python source edits are visible through the development mount.
 
 ## Checks
 
-```bash
-pixi run test standard
-pixi run test mod101
-pixi run check-rendering --require-accelerated
-pixi run check-unit
-```
-
-Model checks exercise transforms, contacts, motion/stopping, IMU, camera depth
-and controller ABI in an isolated model. Live checks require an active simulation:
+Run model and runtime checks only against simulation. Some checks move the
+base, head or arms. With the development service active, use its sourced shell:
 
 ```bash
-pixi run check-control
-pixi run check-runtime
-pixi run check-dashboard
-pixi run check-tracking   # optional odometry:=rgbd mode only
-pixi run check-nav
-pixi run check-clearance --sweep
+python3 checks/check_model.py --configuration standard
+python3 checks/check_model.py --configuration mod101
+python3 checks/check_apartment.py --runtime /run/xlerobot
+python3 docker/rendering/check_rendering.py --require-accelerated
+python3 checks/check_runtime.py
+python3 checks/check_control_stack.py
+python3 checks/check_navigation.py
 ```
 
-These live checks can move the simulated base, head or arms. Run them against
-simulation only. See [validation](validation.md) for their scope.
+The renderer check reports the actual GL renderer and checks textured RGB,
+metric depth and segmentation. `checks/benchmark_camera.py` profiles camera
+rendering. `checks/check_visual_meshes.py` compares generated full and reduced
+models. Keep experimental measurements in the external archive, with image
+revision, GPU, world, map and command recorded.
 
-The home assets are checked in with attribution and checksums. `world-assets`
-regenerates prepared models inside the runtime; it is not required at startup.
+## Assets and layout
 
-For shared changes, test multiROS first, commit it, then update this repository's
-submodule pin. Push multiROS before pushing a robot commit that references it.
-Do not commit `.pixi`, runtime snapshots, maps, build outputs or local `.env`.
+- `src/` contains owned ROS packages.
+- `dependencies/` and `upstream/` retain pinned third-party source and licenses.
+- `assets/robocasa/` contains prepared world assets and provenance.
+- `docker/` and the Compose files define the image and runtime.
+- `checks/` contains model and live checks.
+- `.runtime/lean` contains the compiled model used by the container viewer.
+- `/run/xlerobot-io` is container-local `tmpfs` for physics and control files.
 
-## Repository layout
-
-- `src/`: owned ROS packages and robot overlays.
-- `dependencies/` and `upstream/`: pinned third-party source; keep their history
-  and licenses rather than editing or pruning them as local leftovers.
-- `scripts/`: host bootstrap and simulation lifecycle.
-- `tools/`: asset preparation and the shared multiROS submodule.
-- `docker/`: the robot runtime Dockerfile, entrypoint and macOS image selection.
-  Generic GPU profiles live in multiROS; the root Compose file owns robot
-  mounts, ports and service settings.
-- `checks/`: model/runtime acceptance checks, camera regression tests and the
-  repeatable camera benchmark.
-- `docs/`: setup, architecture, validation and performance evidence.
-- `.runtime/`: generated scenes, snapshots and persistent maps; ignored by Git.
-- `.pixi/`, `build/`, `install/`, `log/`: generated environments/build outputs;
-  ignored by Git. Container build outputs live in named Docker volumes.
-
-The one-off GLX probe, topic-rate shell loop and five overlapping render probes
-were removed after the WSL investigation. Their maintained replacements are
-`pixi run check-rendering`, `checks/benchmark_camera.py`, the camera regression
-tests and the shared viewer benchmark documented in [performance](wsl-performance.md).
-Keep future experiments out of the normal runtime tools; promote reusable
-checks with explicit inputs and document the evidence they establish.
-
-## Visual meshes
-
-Reduced visual assets and their checksum manifest live in
-[`xlerobot_description/visual_meshes`](../src/xlerobot_description/visual_meshes/README.md).
-`tools/simplify_visual_meshes.py` regenerates them without modifying upstream.
-`checks/check_visual_meshes.py --reference FULL.xml --candidate REDUCED.xml
---snapshot STATE.npz` checks collision geometry, inertia, calibration and identical
-physics. Rebuild `xlerobot_description` after regenerating installed assets.
-
-## Measure memory
-
-From Linux/WSL with the stack and native viewer running:
-
-```bash
-pixi run measure-memory --output /tmp/xlerobot-memory.json
-```
-
-This reports proportional resident memory (PSS) by process and groups physics /
-camera rendering, ROS services, native viewing and runtime overhead. Simulation
-processes include their ROS bindings. Run after startup/build/tests settle;
-compilation is now a separate transient process. Windows GPU allocations and
-WSL VM filesystem cache are outside this application total. See
-[measurements](wsl-performance.md#memory-use).
+The checked-in world assets do not need preparation at startup. To regenerate
+prepared assets in a development environment, run
+`python3 tools/prepare_world_assets.py` from the sourced container shell.
+Reduced visual assets and their checksum manifest live in the
+[visual-mesh README](../src/xlerobot_description/visual_meshes/README.md).
+Do not commit `mac/.venv`, `.runtime`, maps, build outputs or local `.env`.

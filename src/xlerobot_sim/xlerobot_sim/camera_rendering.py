@@ -5,14 +5,21 @@ import numpy as np
 
 
 class CameraRenderer:
-    def __init__(self, model, *, width, height):
-        if min(width, height) <= 0:
+    def __init__(self, model, *, width, height, depth_width=None, depth_height=None):
+        depth_width = width if depth_width is None else depth_width
+        depth_height = height if depth_height is None else depth_height
+        if min(width, height, depth_width, depth_height) <= 0:
             raise ValueError('Camera dimensions must be positive')
-        if width > model.vis.global_.offwidth or height > model.vis.global_.offheight:
+        if depth_width > width or depth_height > height:
+            raise ValueError('Depth dimensions cannot exceed RGB dimensions')
+        if width * depth_height != depth_width * height:
+            raise ValueError('RGB and depth must have the same aspect ratio')
+        if max(width, depth_width) > model.vis.global_.offwidth or max(height, depth_height) > model.vis.global_.offheight:
             raise ValueError('Camera dimensions exceed the model offscreen framebuffer')
         self.model = model
         self.scene = mujoco.MjvScene(model, maxgeom=10000)
         self.viewport = mujoco.MjrRect(0, 0, width, height)
+        self.depth_viewport = mujoco.MjrRect(0, 0, depth_width, depth_height)
         self.gl = GLContext(width, height)
         self.context = None
         try:
@@ -24,8 +31,8 @@ class CameraRenderer:
             self.close()
             raise
         self.color = np.empty((height, width, 3), dtype=np.uint8)
-        self.ids = np.empty_like(self.color)
-        self.depth = np.empty((height, width), dtype=np.float32)
+        self.ids = np.empty((depth_height, depth_width, 3), dtype=np.uint8)
+        self.depth = np.empty((depth_height, depth_width), dtype=np.float32)
 
     def render(self, data, *, camera, option, robot_geom_mask, fast=True):
         if self.context is None:
@@ -47,8 +54,8 @@ class CameraRenderer:
         try:
             self.scene.flags[mujoco.mjtRndFlag.mjRND_SEGMENT] = 1
             self.scene.flags[mujoco.mjtRndFlag.mjRND_IDCOLOR] = 1
-            mujoco.mjr_render(self.viewport, self.scene, self.context)
-            mujoco.mjr_readPixels(self.ids, self.depth, self.viewport, self.context)
+            mujoco.mjr_render(self.depth_viewport, self.scene, self.context)
+            mujoco.mjr_readPixels(self.ids, self.depth, self.depth_viewport, self.context)
         finally:
             self.scene.flags[:] = original_flags
 

@@ -21,6 +21,7 @@ from tf2_ros import TransformBroadcaster
 
 from .model import Robot
 from .control_io import ControlExchange
+from .viewer_stream import ViewerStream
 
 
 def stamp(seconds):
@@ -37,7 +38,8 @@ class Simulator(Node):
         super().__init__('xlerobot_sim')
         self.declare_parameter('upstream', '/workspace/xlerobot/upstream/simulation/mujoco')
         self.declare_parameter('runtime', '/workspace/xlerobot/.runtime')
-        self.declare_parameter('world', 'robocasa_home')
+        self.declare_parameter('io_runtime', '/workspace/xlerobot/.runtime')
+        self.declare_parameter('world', 'apartment')
         self.declare_parameter('configuration', 'standard')
         self.declare_parameter('description', '')
         self.declare_parameter('world_assets', '')
@@ -49,6 +51,7 @@ class Simulator(Node):
         self.declare_parameter('command_timeout', 0.5)
         self.declare_parameter('ground_truth_tf', False)
         self.runtime = Path(self.get_parameter('runtime').value)
+        self.io_runtime = Path(self.get_parameter('io_runtime').value)
         # The compiler retains large mesh/texture caches. Isolate preparation
         # from the long-lived physics owner and reuse the exact compiled model.
         command = [sys.executable, '-m', 'xlerobot_sim.prepare_model']
@@ -57,6 +60,7 @@ class Simulator(Node):
         subprocess.run(command, check=True)
         self.path = self.runtime / 'scene.mjb'
         self.robot = Robot(self.path)
+        self.viewer_stream = ViewerStream(self.runtime / 'model.json')
         self.lock = threading.RLock()
         self.width = int(self.get_parameter('camera_width').value)
         self.height = int(self.get_parameter('camera_height').value)
@@ -74,7 +78,7 @@ class Simulator(Node):
         # Reliable camera transport inside the container lets rgbd_odometry use reliable
         # /odom publishers required by Nav2; sensor-data subscribers remain compatible.
         self.tf = TransformBroadcaster(self)
-        self.exchange = ControlExchange(self.runtime / 'control.bin', self.robot)
+        self.exchange = ControlExchange(self.io_runtime / 'control.bin', self.robot)
         self.get_logger().info('MuJoCo physics/sensors ready; ros2_control owns joint and wheel commands.')
 
     def publish_state(self):
@@ -116,18 +120,18 @@ class Simulator(Node):
         self.imu_pub.publish(imu)
 
     def snapshot(self, name):
-        temp = self.runtime / f'{name}.tmp'
+        temp = self.io_runtime / f'{name}.tmp'
         data = self.robot.data
         with temp.open('wb') as stream:
             np.savez(stream, time=data.time, qpos=data.qpos, qvel=data.qvel, ctrl=data.ctrl)
-        os.replace(temp, self.runtime / f'{name}.npz')
+        os.replace(temp, self.io_runtime / f'{name}.npz')
 
 
 def main(args=None):
     rclpy.init(args=args)
     node = Simulator()
     node.get_logger().info(
-        'Physics and RGB-D sensors run in Docker; pixi run viewer-native opens the host frontend.')
+        'Physics and RGB-D sensors run in Docker; the viewer state stream listens on port 8765.')
     executor = MultiThreadedExecutor(num_threads=5)
     executor.add_node(node)
     thread = threading.Thread(target=executor.spin, daemon=True)
@@ -150,7 +154,7 @@ def main(args=None):
                     node.snapshot('physics')
                     next_camera = sim_time + node.camera_period
                 if sim_time >= next_viewer:
-                    node.snapshot('viewer')
+                    node.viewer_stream.offer(node.robot.data)
                     next_viewer = sim_time + node.viewer_period
             deadline += period
             delay = deadline-time.monotonic()
@@ -166,4 +170,5 @@ def main(args=None):
         executor.shutdown(timeout_sec=5.)
         thread.join(timeout=5.)
         node.exchange.close()
+        node.viewer_stream.close()
         node.destroy_node()
