@@ -11,15 +11,14 @@ from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from xlerobot_sim.world import default_assets
 from xlerobot_sim.control_setup import controller_file, control_description
-from xlerobot_sim.configuration import description_path
+from xlerobot_sim.joints import description_path
 
 
 def setup(context):
     def value(name):
         return LaunchConfiguration(name).perform(context)
     share = Path(get_package_share_directory('xlerobot_sim'))
-    configuration = value('configuration')
-    description = description_path(configuration, value('runtime'))
+    description = description_path()
     # Discard only transient I/O from the previous session; preserve maps and assets.
     runtime = Path(value('runtime'))
     io_runtime = Path(value('io_runtime'))
@@ -33,7 +32,7 @@ def setup(context):
             (runtime / filename).unlink(missing_ok=True)  # remove pre-tmpfs artifacts
     mode, odometry, slam = value('mode'), value('odometry'), value('slam')
     # Keep wheel and visual odometry sessions in separate map databases.
-    suffix = ('_mod101' if configuration == 'mod101' else '') + ('_wheel' if odometry == 'wheel' else '')
+    suffix = '_wheel' if odometry == 'wheel' else ''
     database = value('database') or str(Path(value('map_dir')) / f"{value('world')}{suffix}.db")
     if mode not in ('mapping', 'localization', 'none'):
         raise ValueError('mode must be mapping, localization, or none')
@@ -65,8 +64,7 @@ def setup(context):
     simulator = Node(package='xlerobot_sim', executable='sim', output='screen', parameters=[{
         'upstream': value('upstream'), 'runtime': value('runtime'),
         'io_runtime': value('io_runtime'), 'world': value('world'),
-        'world_assets': value('world_assets'), 'configuration': configuration,
-        'description': str(description), 'headless': value('headless') == 'true',
+        'world_assets': value('world_assets'), 'headless': value('headless') == 'true',
         'camera_rate': float(value('camera_rate')), 'use_sim_time': True,
         'ground_truth_tf': odometry == 'ground_truth'}])
     actions = [
@@ -93,7 +91,7 @@ def setup(context):
         if libpython.is_file():
             manager_env['additional_env'] = {'DYLD_INSERT_LIBRARIES': str(libpython)}
     manager = Node(package='controller_manager', executable='ros2_control_node',
-                   name='controller_manager', output='screen', parameters=[controller_file(configuration, wheel_tf=odometry != 'ground_truth',
+                   name='controller_manager', output='screen', parameters=[controller_file(wheel_tf=odometry != 'ground_truth',
                        odom_frame='wheel_odom' if odometry == 'rgbd' else 'odom'),
                        {'use_sim_time': True}], **manager_env,
                    remappings=[('~/robot_description', '/robot_description')])
@@ -192,8 +190,8 @@ def setup(context):
     return actions
 
 
-def generate_launch_description(configuration='standard'):
-    defaults = {'configuration': configuration, 'upstream': '/workspace/xlerobot/upstream/simulation/mujoco',
+def generate_launch_description():
+    defaults = {'upstream': '/workspace/xlerobot/upstream/simulation/mujoco',
                 'runtime': '/workspace/xlerobot/.runtime',
                 'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'apartment',
                 'world_assets': default_assets(), 'headless': 'false',

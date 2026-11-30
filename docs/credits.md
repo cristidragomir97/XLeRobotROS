@@ -37,7 +37,6 @@ Upstream copyright notices and repository history are retained.
 
 ## Other projects
 
-- The Mod101 PG gripper adapts NormaCore's Parallel Jaw Gripper; its original license and attribution remain in the gripper package.
 - [Ekumen's LeKiwi omni-base article](https://ekumenlabs.com/blog/posts/modeling-lekiwis-omni-base-in-mujoco/), by Franco Cipollone, informed the contact model.
 - [RTAB-Map](https://github.com/introlab/rtabmap_ros) and [Nav2](https://github.com/ros-navigation/navigation2) supply RGB-D SLAM and navigation.
 - The native GLFW viewer and rendering base adapt multiROS code under Apache-2.0. See the [viewer provenance](../tools/xlerobot_viewer/PROVENANCE.md) and [rendering provenance](../docker/rendering/PROVENANCE.md).

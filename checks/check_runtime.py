@@ -9,7 +9,6 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data, QoSProfile, DurabilityPolicy
 from rclpy.time import Time
-from rclpy.duration import Duration
 from control_msgs.action import FollowJointTrajectory
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry, OccupancyGrid
@@ -96,9 +95,8 @@ def main():
         imu = node.messages['imu']
         assert imu.header.frame_id == 'imu_link'
         assert abs(imu.linear_acceleration.z-9.80665) < .2
-        mod101 = 'mod101_L_joint_base' in node.messages['joints'].name
-        target_joint = 'mod101_L_joint_base' if mod101 else 'Rotation_L'
-        assert len(node.messages['joints'].name) == (19 if mod101 else 17)
+        target_joint = 'Rotation_L'
+        assert len(node.messages['joints'].name) == 17
         assert node.messages['cloud'].width*node.messages['cloud'].height > 100
         cells = np.array(node.messages['map'].data)
         assert np.count_nonzero(cells >= 0) > 100 and np.count_nonzero(cells > 50) > 20
@@ -126,31 +124,6 @@ def main():
         invalid.trajectory.points = [JointTrajectoryPoint(positions=[20.], time_from_start=point.time_from_start)]
         assert not node.future(client.send_goal_async(invalid)).accepted
         print('PASS: standard trajectory action, named partial goal and unknown-joint rejection')
-        if mod101:
-            from xlerobot_sim.configuration import arm_joints
-            import xml.etree.ElementTree as ET
-            description = ET.parse('/workspace/xlerobot/.runtime/xlerobot_mod101.urdf').getroot()
-            for side, controller in [('L','left_arm_controller'), ('R','right_arm_controller')]:
-                names = arm_joints('mod101')[side]
-                state = node.messages['joints']
-                initial = [state.position[state.name.index(n)] for n in names]
-                for index, name in enumerate(names):
-                    limit = description.find(f"joint[@name='{name}']/limit")
-                    initial[index] = float(np.clip(initial[index], float(limit.get('lower')), float(limit.get('upper'))))
-                arm_client = ActionClient(node, FollowJointTrajectory, f'/{controller}/follow_joint_trajectory')
-                assert arm_client.wait_for_server(timeout_sec=5)
-                for values in ([.15,.2,.3,.2,.15,.25,1.], initial):
-                    action = FollowJointTrajectory.Goal()
-                    action.trajectory.joint_names = names
-                    action.trajectory.points = [JointTrajectoryPoint(positions=values, time_from_start=Duration(seconds=3).to_msg())]
-                    accepted = node.future(arm_client.send_goal_async(action))
-                    assert accepted.accepted
-                    result = node.future(accepted.get_result_async())
-                    assert result.status == 4 and result.result.error_code == 0, result
-                    measured = node.messages['joints']
-                    assert all(abs(measured.position[measured.name.index(n)]-v)<.08 for n,v in zip(names, values))
-                arm_client.destroy()
-            print('PASS: both Mod101 arms move and restore all six axes and PG gripper motors')
         truth0 = node.messages['truth'].pose.pose.position.y
         estimated0 = node.messages['odom'].pose.pose.position.y
         node.drive(.15, 1.5)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Verify actual ros2_control ownership, not just action/topic names."""
-from xlerobot_sim.configuration import control_joints
+from xlerobot_sim.joints import CONTROL_JOINTS
 import rclpy
 import time
 from rclpy.node import Node
@@ -32,15 +32,14 @@ try:
     interfaces = query(ListHardwareInterfaces, 'list_hardware_interfaces')
     # The chainable omni controller also exports three reference commands.
     hardware_commands = [i for i in interfaces.command_interfaces if not i.name.startswith('base_controller/')]
-    configuration = 'mod101' if any(i.name.startswith('mod101_L_') for i in hardware_commands) else 'standard'
-    names = control_joints(configuration)
+    names = CONTROL_JOINTS
     assert {i.name.rsplit('/',1)[0] for i in hardware_commands} == set(names), hardware_commands
     assert all(i.is_claimed and i.is_available for i in hardware_commands)
     assert len(interfaces.state_interfaces) == 2*len(names)
     components = query(ListHardwareComponents, 'list_hardware_components').component
     assert len(components) == 1 and components[0].state.label == 'active', components
     assert components[0].plugin_name == 'xlerobot_control/SimulatorSystem'
-    print(f'PASS: {configuration} controller_manager owns {len(names)} claimed commands and {2*len(names)} state interfaces; standard omni/trajectory controllers are active')
+    print(f'PASS: controller_manager owns {len(names)} claimed commands and {2*len(names)} state interfaces; standard omni/trajectory controllers are active')
 finally:
     node.destroy_node()
     rclpy.shutdown()

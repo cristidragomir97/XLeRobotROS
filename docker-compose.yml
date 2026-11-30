@@ -12,7 +12,7 @@ services:
       - ros2
       - launch
       - xlerobot_sim
-      - sim_${XLEROBOT_CONFIGURATION:-standard}.launch.py
+      - sim.launch.py
       - headless:=true
       - rviz:=false
       - runtime:=/run/xlerobot

@@ -41,11 +41,3 @@ are retained as pinned Git submodules under dependencies/lekiwi_ros2. Their
 Apache-2.0 licenses and attribution remain in the respective repositories.
 The XLeRobot wrapper uses their control defaults, command switch, kinematics,
 passive omniwheel roller topology and installed STS hardware driver; XLeRobot-specific adapters live in src/.
-
-The optional Mod101 arm configuration uses Robocore Labs' mod101 repository,
-pinned at e0b450111f3fad7a514446c07a642c384dd5c332 under dependencies/mod101.
-The reusable arm macro supplies meshes, rail geometry, inertias and joint limits.
-Its PG gripper adapts NormaCore's Parallel Jaw Gripper; the original Apache-2.0
-license, source STEP and attribution remain in mod101_tool_pggripper.
-Arm attachment poses and MuJoCo servo/contact settings are local simulation
-assumptions, not a validated hardware mounting or motor calibration.

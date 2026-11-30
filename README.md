@@ -33,16 +33,14 @@ close its database. Normal runs discard their map database when the container
 is removed; [saved maps](docs/wsl.md#worlds-and-maps) are opt-in. The compiled
 scene lives in `.runtime/lean`.
 
-The published, version-pinned image from the handover is still pending. The
-first local build needs the pinned source submodules; subsequent starts use
-the built image and do not mount source or run a ROS build. See
+The first local build needs the pinned source submodules; subsequent starts use
+the built image and do not mount source or run a ROS build. GitHub Actions also
+checks that the Dockerfile builds, but users build their own image. See
 [current limitations](docs/limitations.md).
 
 ## Arms and ROS
 
-Set `XLEROBOT_CONFIGURATION=mod101` in `.env` and run `docker compose up`
-to switch to the Mod101 arms. Compose recreates the service when its
-launch command changes. See [Mod101](docs/mod101.md) and the
+The standard arms, head, and wheels expose 17 controlled joints. See the
 [ROS interface](docs/ros-stack.md).
 
 ## Documentation

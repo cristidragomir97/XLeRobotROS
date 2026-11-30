@@ -1,9 +1,8 @@
 # Current limitations
 
 - Compose owns the `robot` launch on WSL and builds the image locally when
-  missing. A published, version-pinned distribution image and CI build are
-  pending. The lighter rendering base remains under `docker/rendering` with
-  its source attribution.
+  missing. CI checks the same Dockerfile on the `lean` branch. The lighter
+  rendering base remains under `docker/rendering` with its source attribution.
 - The WSL container viewer uses an internal state stream. Camera and control handoffs
   are still files, now on container-local `tmpfs`; their longer-run behavior
   needs profiling and soak checks.
@@ -19,7 +18,6 @@
   WSLC is unvalidated. Apple Silicon/lighter needs the separate Mac pass in
   the handover before it enters the public quickstart.
 - Physical STS hardware is not configured or calibrated by the simulation
-  setup. Mod101 tower clearance is limited for some inward arm poses, and its
-  trajectory controllers do not plan around collisions.
-- The Ringfour pairing, Camera Bot and Nav2-through-App flow still need the
-  published-image integration and end-to-end verification.
+  setup.
+- The Ringfour pairing, Camera Bot and Nav2-through-App flow still need
+  local-image integration and end-to-end verification.

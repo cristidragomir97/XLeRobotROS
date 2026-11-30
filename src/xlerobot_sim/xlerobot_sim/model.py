@@ -10,8 +10,7 @@ import numpy as np
 import yaml
 from lekiwi_mujoco.simulation import RobotControl, WHEELS
 
-from .configuration import arm_joints, control_joints, HEAD_JOINTS, description_path
-ARM_JOINTS = arm_joints()
+from .joints import CONTROL_JOINTS, HEAD_JOINTS
 CAMERA_POS = (0.055, 0.02, 0.0225)  # upstream ManiSkill head camera + RGB offset
 IMU_POS = (0.0, 0.0, -0.015)  # provisional cube beneath printed lower plate
 IMU_SIZE = 0.02
@@ -31,7 +30,7 @@ def base_configuration():
     return config
 
 
-def prepare_scene(upstream, destination, world='room', world_assets=None, configuration='standard', description=None):
+def prepare_scene(upstream, destination, world='room', world_assets=None):
     """Copy XML into runtime storage, reference pinned assets, add owned sensors/world."""
     from .visuals import add_full_visuals
     from .contact_base import add_contact_base
@@ -64,11 +63,6 @@ def prepare_scene(upstream, destination, world='room', world_assets=None, config
     ET.SubElement(sensors, 'framequat', name='imu_orientation', objtype='site', objname='imu_site')
     actuators = robot.find('actuator')
     add_contact_base(robot, base_configuration())
-    if configuration == 'mod101':
-        from .mod101 import replace_arms
-        replace_arms(robot, description or description_path(configuration, destination))
-    elif configuration != 'standard':
-        raise ValueError(f'Unknown configuration: {configuration}')
     for name in HEAD_JOINTS:
         joint = robot.find(f".//joint[@name='{name}']")
         joint.attrib.pop('actuatorfrcrange', None)
@@ -173,8 +167,7 @@ class Robot:
         mujoco.mj_forward(self.model, self.data)
         self.base = self.model.body('chassis').id
         self.robot_geom_mask = self.model.body_rootid[self.model.geom_bodyid] == self.base
-        self.configuration = 'mod101' if mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, 'mod101_L_joint_base') >= 0 else 'standard'
-        self.control_names = control_joints(self.configuration)
+        self.control_names = CONTROL_JOINTS
         commanded = set(self.control_names)
         self.joint_ids = [i for i in range(self.model.njnt)
                           if self.model.joint(i).name in commanded]

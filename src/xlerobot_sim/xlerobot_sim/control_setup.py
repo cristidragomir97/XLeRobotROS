@@ -4,12 +4,12 @@ import tempfile
 import xml.etree.ElementTree as ET
 import yaml
 from ament_index_python.packages import get_package_share_directory
-from .model import HEAD_JOINTS, base_configuration
-from .configuration import WHEEL_JOINTS, arm_joints
+from .model import base_configuration
+from .joints import WHEEL_JOINTS, ARM_JOINTS, HEAD_JOINTS
 
 
-def controller_parameters(configuration='standard', wheel_tf=True, odom_frame='odom'):
-    arms = arm_joints(configuration)
+def controller_parameters(wheel_tf=True, odom_frame='odom'):
+    arms = ARM_JOINTS
     upstream = Path(get_package_share_directory('lekiwi_control')) / 'config/control.yaml'
     config = yaml.safe_load(upstream.read_text())
     manager = config['controller_manager']['ros__parameters']
@@ -35,9 +35,9 @@ def controller_parameters(configuration='standard', wheel_tf=True, odom_frame='o
     return config
 
 
-def controller_file(configuration='standard', wheel_tf=True, odom_frame='odom'):
+def controller_file(wheel_tf=True, odom_frame='odom'):
     with tempfile.NamedTemporaryFile(mode='w', prefix='xlerobot-controllers-', suffix='.yaml', delete=False) as output:
-        yaml.safe_dump(controller_parameters(configuration, wheel_tf, odom_frame), output)
+        yaml.safe_dump(controller_parameters(wheel_tf, odom_frame), output)
         return output.name
 
 
