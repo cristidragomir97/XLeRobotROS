@@ -7,7 +7,7 @@ Selected: Refrigerator040, Stove066, GlassCup008 and HoneyBottle002. Source mode
 are unchanged; prepared XML scales cup/bottle geometry to 45%, inserts computed
 inertials, and the scene namespaces identifiers and adapts collision masks.
 `manifest.json` records the pinned revision and SHA256 provenance. Downloads and
-selected source/prepared files are cached locally by scripts/setup-world-assets.sh.
+selected source/prepared files can be regenerated with `python3 tools/prepare_world_assets.py` in the development container.
 
 The custom room/furniture layout is adapted from Mr Handy's home world and lives
 in src/xlerobot_sim/worlds/home.xml. Prepared assets are retained with pinned

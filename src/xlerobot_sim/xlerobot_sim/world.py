@@ -12,7 +12,7 @@ def default_assets():
 def add_home(destination, assets_dir):
     destination=Path(destination);assets_dir=Path(assets_dir)
     manifest=assets_dir/'manifest.json'
-    if not manifest.is_file():raise RuntimeError('RoboCasa assets are missing. Run ./scripts/manage.sh world-assets first.')
+    if not manifest.is_file():raise RuntimeError('RoboCasa assets are missing. Run python3 tools/prepare_world_assets.py in the development container first.')
     metadata=json.loads(manifest.read_text());records={a['id']:a for a in metadata['assets']}
     tree=ET.parse(destination);scene=tree.getroot();world=scene.find('worldbody');assets=scene.find('asset')
     # MuJoCo 3.6 fixed-body fusion misbinds named sensor sites when additional

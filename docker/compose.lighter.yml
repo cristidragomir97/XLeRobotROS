@@ -1,7 +1,18 @@
-# Robot image selection; platform devices and drivers belong to multiROS.
+# Development image selection for the later Apple Silicon/lighter pass.
 services:
-  ros-dev:
+  robot:
     image: xlerobot:jazzy-lighter
+    devices: !reset []
+    volumes: !override
+      - ./.runtime/lean:/run/xlerobot
+      - xlerobot-maps:/var/lib/xlerobot/maps
+    environment:
+      XLEROBOT_CONTAINER_VIEWER: "false"
+      GALLIUM_DRIVER: zink
+      LD_LIBRARY_PATH: /opt/mesa-25.1.9/lib
+      DISPLAY: null
+    ports:
+      - "127.0.0.1:${XLEROBOT_VIEWER_PORT:-8765}:8765"
     build:
       args:
-        ROS_RENDERING_IMAGE: multiros:jazzy-lighter
+        ROS_RENDERING_IMAGE: xlerobot:jazzy-lighter

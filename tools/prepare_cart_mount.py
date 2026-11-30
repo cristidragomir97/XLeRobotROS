@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Derive cart alignment/caster meshes from pinned upstream geometry.
 
-Run through manage.sh exec. Output meshes preserve source triangles, partitioned
+Run inside the development container with the source checkout mounted. Output meshes preserve source triangles, partitioned
 into four caster assemblies. Connector XY follows the original drive motor
 mounts; its Z scale follows the upstream adjustable-height assembly guidance.
 These fits are simulation assembly assumptions, not surveyed bolt locations.

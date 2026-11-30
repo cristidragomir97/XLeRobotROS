@@ -21,10 +21,11 @@ def wait_for(path, name, timeout=30.):
 
 
 class Renderer:
-    def __init__(self, runtime, rate=15., width=640, height=480):
+    def __init__(self, runtime, rate=15., width=640, height=480, *, io_runtime=None):
         self.runtime = Path(runtime)
+        self.io_runtime = Path(io_runtime) if io_runtime is not None else self.runtime
         wait_for(self.runtime / 'scene.mjb', 'runtime/scene.mjb')
-        wait_for(self.runtime / 'physics.npz', 'physics.npz')
+        wait_for(self.io_runtime / 'physics.npz', 'physics.npz')
         self.robot = Robot(self.runtime / 'scene.mjb')
         self.fast = os.environ.get('XLEROBOT_RENDER_QUALITY', 'fast') == 'fast'
         if self.fast:
@@ -47,7 +48,7 @@ class Renderer:
                                     robot_geom_mask=self.robot.robot_geom_mask, fast=self.fast)
 
     def step(self):
-        with np.load(self.runtime / 'physics.npz') as state:
+        with np.load(self.io_runtime / 'physics.npz') as state:
             timestamp = float(state['time'])
             if timestamp <= self.last_time:
                 return False
@@ -77,11 +78,13 @@ class Renderer:
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--runtime', default='/workspace/xlerobot/.runtime')
+    parser.add_argument('--io-runtime')
     parser.add_argument('--rate', type=float, default=15.)
     parser.add_argument('--width', type=int, default=640)
     parser.add_argument('--height', type=int, default=480)
     args = parser.parse_args()
-    Renderer(args.runtime, args.rate, args.width, args.height).run()
+    Renderer(args.runtime, args.rate, args.width, args.height,
+             io_runtime=args.io_runtime).run()
 
 
 if __name__ == '__main__':

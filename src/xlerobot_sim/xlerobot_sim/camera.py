@@ -20,6 +20,7 @@ class CameraPublisher(Node):
     def __init__(self):
         super().__init__('xlerobot_camera')
         self.declare_parameter('runtime', '/workspace/xlerobot/.runtime')
+        self.declare_parameter('io_runtime', '/workspace/xlerobot/.runtime')
         self.declare_parameter('width', 640)
         self.declare_parameter('height', 480)
         self.declare_parameter('rate', 15.0)
@@ -28,6 +29,7 @@ class CameraPublisher(Node):
         if not 1 <= self.jpeg_quality <= 100:
             raise ValueError('jpeg_quality must be between 1 and 100')
         self.runtime = Path(self.get_parameter('runtime').value)
+        self.io_runtime = Path(self.get_parameter('io_runtime').value)
         self.width = int(self.get_parameter('width').value)
         self.height = int(self.get_parameter('height').value)
         self.rgb_pub = self.create_publisher(Image, '/camera/color/image_raw', 1)
@@ -37,7 +39,8 @@ class CameraPublisher(Node):
         self.filtered_pub = self.create_publisher(Image, '/camera/depth_filtered/image_raw', 1)
         self.info_pub = self.create_publisher(CameraInfo, '/camera/color/camera_info', 1)
         rate = float(self.get_parameter('rate').value)
-        self.sensor = Renderer(self.runtime, rate=rate, width=self.width, height=self.height)
+        self.sensor = Renderer(self.runtime, rate=rate, width=self.width, height=self.height,
+                               io_runtime=self.io_runtime)
         self.get_logger().info('RGB-D rendering and ROS publication run in the container.')
         self.create_timer(1. / rate, self.publish_frames)
 

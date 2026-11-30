@@ -27,5 +27,5 @@ python tools/simplify_visual_meshes.py
 The simplifier is not a runtime dependency. Rebuild `xlerobot_description` after
 regenerating installed assets. Use `checks/check_visual_meshes.py` against a full
 and reduced generated scene to verify calibration, collision geometry, inertia,
-actuators and identical dynamics from the same snapshot. Rendering measurements
-and limits are in [WSL performance](../../../docs/wsl-performance.md).
+actuators and identical dynamics from the same snapshot. Current runtime limits are in
+[limitations](../../../docs/limitations.md).

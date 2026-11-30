@@ -1,0 +1,20 @@
+# Local image rebuild and source overlay for development only.
+services:
+  robot:
+    image: xlerobot:jazzy
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        ROS_RENDERING_IMAGE: ${XLEROBOT_RENDERING_IMAGE:-ros:jazzy-ros-base}
+    volumes:
+      - .:/workspace/xlerobot
+      - xlerobot-build:/workspace/xlerobot/build
+      - xlerobot-install:/workspace/xlerobot/install
+      - xlerobot-log:/workspace/xlerobot/log
+    environment:
+      PYTHONPATH: /workspace/xlerobot/src/xlerobot_sim:/opt/xlerobot-viewer:/opt/xlerobot-python/lib/python3.12/site-packages
+volumes:
+  xlerobot-build:
+  xlerobot-install:
+  xlerobot-log:

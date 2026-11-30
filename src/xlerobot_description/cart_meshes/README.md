@@ -11,7 +11,7 @@ to metres and centered for instancing. No replacement CAD shape is synthesized.
 Reproduce the meshes and computed configuration with:
 
 ```bash
-./scripts/manage.sh exec python3 tools/prepare_cart_mount.py
+python3 tools/prepare_cart_mount.py
 ```
 
 The helper writes `src/xlerobot_sim/config/cart_mount.yaml`: cart height

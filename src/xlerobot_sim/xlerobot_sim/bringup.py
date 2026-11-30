@@ -20,16 +20,21 @@ def setup(context):
     share = Path(get_package_share_directory('xlerobot_sim'))
     configuration = value('configuration')
     description = description_path(configuration, value('runtime'))
-    # Launch is protected by run_sim.sh's lifetime lock. Discard only transient
-    # I/O from the previous session; preserve every map database and asset.
+    # Discard only transient I/O from the previous session; preserve maps and assets.
     runtime = Path(value('runtime'))
+    io_runtime = Path(value('io_runtime'))
     runtime.mkdir(parents=True, exist_ok=True)
-    for filename in ('control.bin', 'physics.npz', 'state.npz', 'viewer.npz', 'scene.mjb', 'model.json'):
+    io_runtime.mkdir(parents=True, exist_ok=True)
+    for filename in ('viewer.npz', 'scene.mjb', 'model.json'):
         (runtime / filename).unlink(missing_ok=True)
+    for filename in ('control.bin', 'physics.npz', 'state.npz'):
+        (io_runtime / filename).unlink(missing_ok=True)
+        if io_runtime != runtime:
+            (runtime / filename).unlink(missing_ok=True)  # remove pre-tmpfs artifacts
     mode, odometry, slam = value('mode'), value('odometry'), value('slam')
     # Keep wheel and visual odometry sessions in separate map databases.
     suffix = ('_mod101' if configuration == 'mod101' else '') + ('_wheel' if odometry == 'wheel' else '')
-    database = value('database') or str(Path(value('runtime')) / f"{value('world')}{suffix}.db")
+    database = value('database') or str(Path(value('map_dir')) / f"{value('world')}{suffix}.db")
     if mode not in ('mapping', 'localization', 'none'):
         raise ValueError('mode must be mapping, localization, or none')
     if odometry not in ('wheel', 'rgbd', 'ground_truth'):
@@ -58,20 +63,21 @@ def setup(context):
                    'guess_frame_id': 'wheel_odom', 'publish_null_when_lost': False,
                    'Odom/Strategy': '0', 'Odom/ResetCountdown': '10'}
     simulator = Node(package='xlerobot_sim', executable='sim', output='screen', parameters=[{
-        'upstream': value('upstream'), 'runtime': value('runtime'), 'world': value('world'),
+        'upstream': value('upstream'), 'runtime': value('runtime'),
+        'io_runtime': value('io_runtime'), 'world': value('world'),
         'world_assets': value('world_assets'), 'configuration': configuration,
         'description': str(description), 'headless': value('headless') == 'true',
         'camera_rate': float(value('camera_rate')), 'use_sim_time': True,
         'ground_truth_tf': odometry == 'ground_truth'}])
     actions = [
         Node(package='robot_state_publisher', executable='robot_state_publisher',
-             parameters=[{'robot_description': control_description(description.read_text(), value('runtime')), 'use_sim_time': True}], output='screen'),
+             parameters=[{'robot_description': control_description(description.read_text(), value('io_runtime')), 'use_sim_time': True}], output='screen'),
         simulator,
         RegisterEventHandler(OnProcessExit(target_action=simulator,
             on_exit=[EmitEvent(event=Shutdown(reason='MuJoCo simulator closed'))])),
     ]
     camera = Node(package='xlerobot_sim', executable='camera', output='screen',
-                  parameters=[{'runtime': value('runtime'), 'use_sim_time': True,
+                  parameters=[{'runtime': value('runtime'), 'io_runtime': value('io_runtime'), 'use_sim_time': True,
                                'width': 640, 'height': 480, 'rate': float(value('camera_rate'))}])
     actions += [TimerAction(period=2., actions=[camera]),
         RegisterEventHandler(OnProcessExit(target_action=camera,
@@ -108,13 +114,6 @@ def setup(context):
                           'output_topic': '/base_controller/cmd_vel',
                           'output_topic.stamped': True, 'frame_id': 'base_footprint'}]),
     ]
-    if value('robocore_viz') == 'true':
-        actions.append(Node(package='robocore_viz', executable='robocore_viz_node',
-                            name='robocore_viz_node', output='screen', parameters=[{
-                                'port': int(value('robocore_viz_port')),
-                                'config_file': value('dashboard_config') or str(share / 'config' /
-                                    ('dashboard_mod101.yaml' if configuration == 'mod101' else 'dashboard.yaml')),
-                                'robot_description_file': str(description), 'use_sim_time': True}]))
     if slam == 'rtabmap' and odometry == 'rgbd':
         actions.append(Node(package='rtabmap_odom', executable='rgbd_odometry',
                             name='rgbd_odometry', parameters=[rgbd_params],
@@ -193,15 +192,14 @@ def setup(context):
 
 def generate_launch_description(configuration='standard'):
     defaults = {'configuration': configuration, 'upstream': '/workspace/xlerobot/upstream/simulation/mujoco',
-                'runtime': '/workspace/xlerobot/.runtime', 'world': 'robocasa_home',
+                'runtime': '/workspace/xlerobot/.runtime',
+                'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'robocasa_home',
                 'world_assets': default_assets(), 'headless': 'false',
                 'mode': 'mapping', 'odometry': 'wheel',
                 'slam': 'rtabmap', 'map_file': '',
-                'robocore_viz': 'true', 'robocore_viz_port': '8888',
-                'dashboard_config': '',
                 'camera_rate': '15.0', 'nav': 'true', 'rviz': 'false',
                 'depth_cloud': 'true',
-                'database': ''}
+                'database': '', 'map_dir': '/workspace/xlerobot/.runtime'}
     return LaunchDescription([*[DeclareLaunchArgument(k, default_value=v)
                                for k, v in defaults.items()],
                                OpaqueFunction(function=setup)])
