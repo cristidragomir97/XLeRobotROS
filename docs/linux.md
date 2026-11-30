@@ -21,8 +21,9 @@ docker compose -f docker-compose.yml -f docker-compose.linux.yml up
 ```
 
 Stop it with `docker compose -f docker-compose.yml -f docker-compose.linux.yml down`.
-The map volume survives `down`. If you granted X11 access with the command
-above, revoke it when finished with `xhost -si:localuser:root`.
+The default map database is removed with the container. If you granted X11
+access with the command above, revoke it when finished with
+`xhost -si:localuser:root`.
 
 GPU acceleration and X11 permissions depend on the Linux desktop and driver;
 check the renderer with `xlerobot-check-rendering --require-accelerated` inside

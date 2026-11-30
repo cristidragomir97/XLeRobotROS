@@ -3,8 +3,9 @@
 The Mac path is a separate final pass in the lean handover.
 On Mac, the MuJoCo viewer is a host application launched by
 `mac/mujoco-viewer.sh`; the robot stack runs in the container and exposes its
-live state on loopback. The viewer launcher uses the locked Pixi `viewer`
-environment and `mjpython`.
+live state on loopback. The viewer launcher creates a local Python 3.12
+environment on first use, installs the pinned MuJoCo and NumPy versions, and
+starts `mjpython`.
 
 The lighter image, Apple Silicon RGB-D renderer, Linux-generated `scene.mjb`
 loading on macOS, port forwarding and viewer startup have not been validated

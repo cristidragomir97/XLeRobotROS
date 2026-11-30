@@ -41,7 +41,7 @@ Upstream copyright notices and repository history are retained.
 - [Ekumen's LeKiwi omni-base article](https://ekumenlabs.com/blog/posts/modeling-lekiwis-omni-base-in-mujoco/), by Franco Cipollone, informed the contact model.
 - [RTAB-Map](https://github.com/introlab/rtabmap_ros) and [Nav2](https://github.com/ros-navigation/navigation2) supply RGB-D SLAM and navigation.
 - The native GLFW viewer and rendering base adapt multiROS code under Apache-2.0. See the [viewer provenance](../tools/xlerobot_viewer/PROVENANCE.md) and [rendering provenance](../docker/rendering/PROVENANCE.md).
-- The home contains NVIDIA / Lightwheel assets under CC-BY-4.0. See [asset attribution](../assets/robocasa/README.md).
+- The home and apartment contain NVIDIA / Lightwheel assets under CC-BY-4.0. See [asset attribution](../assets/robocasa/README.md).
 
 This integration is [Apache-2.0](../LICENSE). Upstream files retain their own licenses and copyright notices; [NOTICE](../NOTICE) records attribution and local adaptations.
 

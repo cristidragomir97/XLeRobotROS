@@ -51,8 +51,8 @@ def setup(context):
         raise ValueError('slam_toolbox localization requires map_file')
     if value('nav') == 'true' and mode == 'none':
         raise ValueError('Navigation needs mapping or localization')
-    camera_remaps = [('rgb/image', '/camera/color/image_raw'),
-                     ('rgb/camera_info', '/camera/color/camera_info'),
+    camera_remaps = [('rgb/image', '/camera/mapping/image_raw'),
+                     ('rgb/camera_info', '/camera/mapping/camera_info'),
                      ('depth/image', '/camera/depth_filtered/image_raw'),
                      ('imu', '/imu/data')]
     rgbd_params = {'use_sim_time': True, 'frame_id': 'base_footprint',
@@ -78,7 +78,9 @@ def setup(context):
     ]
     camera = Node(package='xlerobot_sim', executable='camera', output='screen',
                   parameters=[{'runtime': value('runtime'), 'io_runtime': value('io_runtime'), 'use_sim_time': True,
-                               'width': 640, 'height': 480, 'rate': float(value('camera_rate'))}])
+                               'width': 640, 'height': 480,
+                               'depth_width': 320, 'depth_height': 240,
+                               'rate': float(value('camera_rate'))}])
     actions += [TimerAction(period=2., actions=[camera]),
         RegisterEventHandler(OnProcessExit(target_action=camera,
             on_exit=[EmitEvent(event=Shutdown(reason='RGB-D camera exited'))]))]
@@ -146,8 +148,8 @@ def setup(context):
         actions.append(Node(package='depth_image_proc', executable='point_cloud_xyzrgb_node',
                             name='depth_cloud', output='screen',
                             parameters=[{'use_sim_time': True}],
-                            remappings=[('rgb/image_rect_color', '/camera/color/image_raw'),
-                                        ('rgb/camera_info', '/camera/color/camera_info'),
+                            remappings=[('rgb/image_rect_color', '/camera/mapping/image_raw'),
+                                        ('rgb/camera_info', '/camera/mapping/camera_info'),
                                         ('depth_registered/image_rect', '/camera/depth_filtered/image_raw'),
                                         ('points', '/camera/points')]))
         actions.append(Node(package='pointcloud_to_laserscan', executable='pointcloud_to_laserscan_node',
@@ -193,7 +195,7 @@ def setup(context):
 def generate_launch_description(configuration='standard'):
     defaults = {'configuration': configuration, 'upstream': '/workspace/xlerobot/upstream/simulation/mujoco',
                 'runtime': '/workspace/xlerobot/.runtime',
-                'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'robocasa_home',
+                'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'apartment',
                 'world_assets': default_assets(), 'headless': 'false',
                 'mode': 'mapping', 'odometry': 'wheel',
                 'slam': 'rtabmap', 'map_file': '',

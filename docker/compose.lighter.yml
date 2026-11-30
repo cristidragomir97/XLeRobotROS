@@ -5,7 +5,6 @@ services:
     devices: !reset []
     volumes: !override
       - ./.runtime/lean:/run/xlerobot
-      - xlerobot-maps:/var/lib/xlerobot/maps
     environment:
       XLEROBOT_CONTAINER_VIEWER: "false"
       GALLIUM_DRIVER: zink

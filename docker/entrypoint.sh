@@ -11,6 +11,7 @@ fi
 if [[ -d /workspace/xlerobot/src/xlerobot_sim ]]; then
     export PYTHONPATH="/workspace/xlerobot/src/xlerobot_sim:$PYTHONPATH"
 fi
+mkdir -p /var/lib/xlerobot/maps
 if [[ "${XLEROBOT_CONTAINER_VIEWER:-false}" == true &&
       "${1:-}" == ros2 && "${2:-}" == launch && "${3:-}" == xlerobot_sim ]]; then
     # The host window belongs to this container. Remove the previous model

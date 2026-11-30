@@ -3,8 +3,8 @@
 The default Compose service runs the installed ROS overlay in the robot image.
 Use `docker-compose.dev.yml` only when editing source or rebuilding images. A
 fresh checkout needs the pinned submodules for its first image build; see the
-[README](../README.md). The Compose project keeps RTAB-Map databases in a
-separate named volume, which `down` preserves.
+[README](../README.md). Default RTAB-Map databases are discarded with the
+container; use [saved maps](wsl.md#worlds-and-maps) only when needed.
 
 ```bash
 # Build the robot image after changing source or image dependencies.
@@ -38,6 +38,7 @@ base, head or arms. With the development service active, use its sourced shell:
 ```bash
 python3 checks/check_model.py --configuration standard
 python3 checks/check_model.py --configuration mod101
+python3 checks/check_apartment.py --runtime /run/xlerobot
 python3 docker/rendering/check_rendering.py --require-accelerated
 python3 checks/check_runtime.py
 python3 checks/check_control_stack.py
@@ -65,4 +66,4 @@ prepared assets in a development environment, run
 `python3 tools/prepare_world_assets.py` from the sourced container shell.
 Reduced visual assets and their checksum manifest live in the
 [visual-mesh README](../src/xlerobot_description/visual_meshes/README.md).
-Do not commit `.pixi`, `.runtime`, maps, build outputs or local `.env`.
+Do not commit `mac/.venv`, `.runtime`, maps, build outputs or local `.env`.

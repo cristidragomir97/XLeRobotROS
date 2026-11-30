@@ -39,7 +39,7 @@ class Simulator(Node):
         self.declare_parameter('upstream', '/workspace/xlerobot/upstream/simulation/mujoco')
         self.declare_parameter('runtime', '/workspace/xlerobot/.runtime')
         self.declare_parameter('io_runtime', '/workspace/xlerobot/.runtime')
-        self.declare_parameter('world', 'robocasa_home')
+        self.declare_parameter('world', 'apartment')
         self.declare_parameter('configuration', 'standard')
         self.declare_parameter('description', '')
         self.declare_parameter('world_assets', '')

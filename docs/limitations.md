@@ -11,6 +11,9 @@
   assertion. A short Compose restart reopened a saved wheel map, but a longer
   mapping and localization regression check is still needed. Preserve any
   failing database.
+- RTAB-Map still writes and grows a database during mapping. The default
+  container discards it on `down`; the optional saved-map volume can grow
+  substantially and should be removed when no longer needed.
 - WSL2 with Docker Desktop is the first validation target. Native Linux has a
   Compose override but has not been tested on a Linux desktop. Native Windows
   WSLC is unvalidated. Apple Silicon/lighter needs the separate Mac pass in

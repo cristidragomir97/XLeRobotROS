@@ -24,7 +24,8 @@ Cart alignment and connector height fits are recorded in cart_mount.yaml.
 
 Complete cart, arm-mount, head and wrist-camera visuals are restored from
 the pinned upstream simulation/Maniskill/assets/xlerobot URDF and meshes.
-The furnished home layout and preparation helpers are adapted from mr_handy.
+The furnished home and apartment layouts and preparation helpers are adapted
+from mr_handy and locally authored geometry.
 RoboCasa-compatible Lightwheel assets are attributed to NVIDIA / Lightwheel,
 licensed CC-BY-4.0; selected source/prepared files, license and pinned provenance
 are retained under assets/robocasa.

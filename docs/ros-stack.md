@@ -21,11 +21,13 @@ Upstream repositories stay as pinned submodules; the integration lives in `src/`
 | `/left_arm_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
 | `/right_arm_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
 | `/head_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
-| `/camera/color/image_raw` | Rectified simulated `rgb8` |
-| `/camera/aligned_depth_to_color/image_raw` | Registered `32FC1` depth in metres, zero for invalid/out-of-range pixels |
-| `/camera/depth_filtered/image_raw` | Same depth with robot pixels masked; used for SLAM and obstacle clouds |
-| `/camera/color/image_raw/compressed` | JPEG RGB for display, encoded only with subscribers |
-| `/camera/color/camera_info` | Shared RGB/depth pinhole calibration |
+| `/camera/color/image_raw` | 640 × 480 simulated `rgb8` for display |
+| `/camera/color/image_raw/compressed` | 640 × 480 JPEG RGB, encoded only with subscribers |
+| `/camera/color/camera_info` | 640 × 480 display RGB calibration |
+| `/camera/mapping/image_raw` | 320 × 240 RGB matched to the depth image for mapping |
+| `/camera/mapping/camera_info` | 320 × 240 mapping RGB/depth calibration, same field of view |
+| `/camera/aligned_depth_to_color/image_raw` | 320 × 240 `32FC1` depth registered to mapping RGB, zero for invalid/out-of-range pixels |
+| `/camera/depth_filtered/image_raw` | Same 320 × 240 depth with robot pixels masked; used for SLAM and obstacle clouds |
 | `/camera/points` | Registered RGB-D point cloud |
 | `/imu/data` | Ideal base IMU orientation, angular velocity and specific force |
 | `/odom` | Measured wheel-velocity odometry from the omni controller |

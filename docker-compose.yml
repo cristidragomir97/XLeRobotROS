@@ -20,7 +20,7 @@ services:
       - map_dir:=/var/lib/xlerobot/maps
       - upstream:=/opt/xlerobot_ws/upstream/simulation/mujoco
       - world_assets:=/opt/xlerobot-assets/robocasa
-      - world:=${XLEROBOT_WORLD:-robocasa_home}
+      - world:=${XLEROBOT_WORLD:-apartment}
       - odometry:=${XLEROBOT_ODOMETRY:-wheel}
       - mode:=${XLEROBOT_MODE:-mapping}
       - nav:=${XLEROBOT_NAV:-true}
@@ -41,10 +41,7 @@ services:
       - /dev/dxg:/dev/dxg
     volumes:
       - ./.runtime/lean:/run/xlerobot
-      - xlerobot-maps:/var/lib/xlerobot/maps
       - /usr/lib/wsl:/usr/lib/wsl:ro
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
     tmpfs:
       - /run/xlerobot-io:size=16m
-volumes:
-  xlerobot-maps:

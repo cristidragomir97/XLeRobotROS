@@ -21,24 +21,32 @@ ordinary `ros2 topic`, `ros2 action`, and `ros2 control` commands.
 
 ## Worlds and maps
 
-The default `robocasa_home` world is furnished. `room` is a smaller diagnostic
-room; `empty` is a plane. Copy `.env.example` to `.env` to set
+The default `apartment` world is a compact furnished 8 × 6 m layout.
+`robocasa_home` retains the earlier larger home; `room` is a diagnostic room,
+and `empty` is a plane. See the [apartment layout](apartment.md). Copy
+`.env.example` to `.env` to set
 `XLEROBOT_WORLD`, `XLEROBOT_CONFIGURATION`, `XLEROBOT_ODOMETRY`,
 `XLEROBOT_MODE`, `XLEROBOT_NAV`, and `XLEROBOT_CAMERA_RATE`. Run the same
 `docker compose up`
 command after changing them. Compose recreates the service when its command
 changes.
 
-RTAB-Map databases live in the named `xlerobot_xlerobot-maps` volume. The
-standard home wheel map is `robocasa_home_wheel.db`; Mod101 uses
-`robocasa_home_mod101_wheel.db`. The compiled model lives in `.runtime/lean`;
-the physics and control handoff files use container-local `tmpfs`. Each world,
-arm configuration and odometry mode receives its own database filename.
+RTAB-Map writes its database inside the container while mapping. A normal
+`docker compose down` removes that database with the container so repeated
+runs do not retain large files. The compiled model lives in `.runtime/lean`;
+the physics and control handoff files use container-local `tmpfs`.
 
-To reopen a map for localization, stop the project, set
-`XLEROBOT_MODE=localization` in `.env`, then start it again. Preserve any
-failing database: the saved-map path has previously triggered RTAB-Map's
-`Memory::addLink` assertion. See [current limitations](limitations.md).
+To save a map for localization, opt in **before mapping** with
+`docker compose -f docker-compose.yml -f docker-compose.maps.yml up`. This
+keeps a separate database per world, arm configuration and odometry mode in
+the `xlerobot_xlerobot-maps` volume. Stop with the same file pair, set
+`XLEROBOT_MODE=localization` in `.env`, then start with that pair again. The
+saved-map path has previously triggered RTAB-Map's `Memory::addLink`
+assertion; preserve a failing database for diagnosis. See [current
+limitations](limitations.md).
+When a saved map is no longer needed, stop that Compose configuration with
+`docker compose -f docker-compose.yml -f docker-compose.maps.yml down -v` to
+remove its named map volume.
 
 By default, measured wheel feedback owns `/odom` and
 `odom -> base_footprint`; RTAB-Map owns `map -> odom`. Ground-truth odometry is
@@ -51,6 +59,8 @@ state over an internal TCP connection. It draws at up to 15 FPS. Closing the
 window leaves physics and cameras running; restarting the Compose service
 opens it again. No recurring viewer snapshot file is written.
 
-`XLEROBOT_RENDER_QUALITY=standard` restores MSAA, shadows and reflections; the
-default `fast` keeps camera dimensions and calibration. To inspect the active
+The display RGB stream remains 640 × 480. Depth and the matched RGB stream
+used by mapping are 320 × 240 at the same field of view. The depth pass renders
+at that smaller size. `XLEROBOT_RENDER_QUALITY=standard` restores MSAA,
+shadows and reflections. To inspect the active
 renderer during development, see [development](development.md).

@@ -23,11 +23,13 @@ class Check(Node):
         super().__init__('xlerobot_acceptance')
         self.messages = {}
         self.counts = {}
-        self.stamps = {key: set() for key in ('rgb', 'depth', 'info')}
+        self.stamps = {key: set() for key in ('rgb', 'depth', 'info', 'mapping_rgb', 'mapping_info')}
         subscriptions = [(Image, '/camera/color/image_raw', 'rgb'),
+                         (Image, '/camera/mapping/image_raw', 'mapping_rgb'),
                          (Image, '/camera/aligned_depth_to_color/image_raw', 'depth'),
                          (Image, '/camera/depth_filtered/image_raw', 'filtered'),
                          (CameraInfo, '/camera/color/camera_info', 'info'),
+                         (CameraInfo, '/camera/mapping/camera_info', 'mapping_info'),
                          (Imu, '/imu/data', 'imu'), (JointState, '/joint_states', 'joints'),
                          (Odometry, '/odom', 'odom'), (Odometry, '/ground_truth/odom', 'truth'),
                          (PointCloud2, '/camera/points', 'cloud'), (OccupancyGrid, '/map', 'map')]
@@ -77,16 +79,20 @@ def main():
     rclpy.init()
     node = Check()
     try:
-        node.wait(lambda: set(node.messages) >= {'rgb', 'depth', 'filtered', 'info', 'imu', 'joints', 'odom', 'truth', 'cloud', 'map'})
-        node.wait(lambda: len(node.stamps['rgb'] & node.stamps['depth'] & node.stamps['info']) >= 3)
+        node.wait(lambda: set(node.messages) >= {'rgb', 'mapping_rgb', 'depth', 'filtered', 'info', 'mapping_info', 'imu', 'joints', 'odom', 'truth', 'cloud', 'map'})
+        node.wait(lambda: len(node.stamps['mapping_rgb'] & node.stamps['depth'] & node.stamps['mapping_info']) >= 3)
         rgb, depth, info = (node.messages[k] for k in ('rgb', 'depth', 'info'))
+        mapping_rgb, mapping_info = (node.messages[k] for k in ('mapping_rgb', 'mapping_info'))
         assert rgb.encoding == 'rgb8' and depth.encoding == '32FC1'
+        assert (rgb.width, rgb.height) == (info.width, info.height) == (640, 480)
+        assert (mapping_rgb.width, mapping_rgb.height) == (depth.width, depth.height) == (mapping_info.width, mapping_info.height) == (320, 240)
         assert len(rgb.data) == rgb.width*rgb.height*3
         pixels = np.frombuffer(bytes(depth.data), dtype='<f4')
         assert np.isfinite(pixels).all() and np.count_nonzero(pixels > 0) > pixels.size*.5
         filtered = np.frombuffer(bytes(node.messages['filtered'].data), dtype='<f4')
         assert np.isfinite(filtered).all() and np.count_nonzero(filtered > 0) <= np.count_nonzero(pixels > 0)
-        assert info.k[0] > 0 and info.header.frame_id == rgb.header.frame_id == depth.header.frame_id
+        assert info.k[0] > 0 and mapping_info.k[0] > 0
+        assert info.header.frame_id == rgb.header.frame_id == depth.header.frame_id == mapping_rgb.header.frame_id
         imu = node.messages['imu']
         assert imu.header.frame_id == 'imu_link'
         assert abs(imu.linear_acceleration.z-9.80665) < .2

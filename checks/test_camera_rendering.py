@@ -54,6 +54,26 @@ class CameraRenderingTests(unittest.TestCase):
                     self.assertAlmostEqual(float(actual[1][60, 80]), 3., places=4)
         combined.close()  # Explicit close is idempotent.
 
+    def test_full_rgb_and_half_resolution_depth(self):
+        model = mujoco.MjModel.from_xml_string('''<mujoco>
+          <visual><global offwidth="160" offheight="120"/></visual>
+          <worldbody>
+            <camera name="rgbd" pos="0 0 2"/>
+            <geom type="plane" size="3 3 .1" rgba=".2 .3 .4 1"/>
+          </worldbody></mujoco>''')
+        data = mujoco.MjData(model)
+        mujoco.mj_forward(model, data)
+        combined = CameraRenderer(model, width=160, height=120,
+                                  depth_width=80, depth_height=60)
+        self.addCleanup(combined.close)
+        rgb, depth, filtered = combined.render(
+            data, camera='rgbd', option=mujoco.MjvOption(),
+            robot_geom_mask=np.zeros(model.ngeom, dtype=bool))
+        self.assertEqual(rgb.shape, (120, 160, 3))
+        self.assertEqual(depth.shape, (60, 80))
+        np.testing.assert_array_equal(filtered, depth)
+        self.assertGreater(np.count_nonzero(depth), depth.size // 2)
+
 
 if __name__ == '__main__':
     unittest.main()

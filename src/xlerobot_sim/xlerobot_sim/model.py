@@ -35,7 +35,7 @@ def prepare_scene(upstream, destination, world='room', world_assets=None, config
     """Copy XML into runtime storage, reference pinned assets, add owned sensors/world."""
     from .visuals import add_full_visuals
     from .contact_base import add_contact_base
-    if world not in ('room', 'empty', 'robocasa_home'):
+    if world not in ('room', 'empty', 'robocasa_home', 'apartment'):
         raise ValueError(f'Unknown world: {world}')
     upstream, destination = Path(upstream), Path(destination)
     destination.mkdir(parents=True, exist_ok=True)
@@ -120,6 +120,10 @@ def prepare_scene(upstream, destination, world='room', world_assets=None, config
     if world == 'robocasa_home':
         from .world import add_home, default_assets
         add_home(path, world_assets or default_assets())
+    elif world == 'apartment':
+        from .apartment import add_apartment
+        from .world import default_assets
+        add_apartment(path, world_assets or default_assets())
     make_paths_relative(destination)
     from .visual_meshes import apply_visual_meshes
     apply_visual_meshes(destination / 'robot.xml')

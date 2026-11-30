@@ -1,0 +1,95 @@
+<mujoco model="xlerobot_apartment">
+  <asset>
+    <texture name="apt_wood_texture" type="2d" builtin="checker" width="256" height="256" rgb1=".42 .29 .18" rgb2=".48 .34 .22"/>
+    <texture name="apt_tile_texture" type="2d" builtin="checker" width="256" height="256" rgb1=".72 .73 .69" rgb2=".82 .82 .77"/>
+    <texture name="apt_rug_texture" type="2d" builtin="checker" width="128" height="128" rgb1=".49 .37 .28" rgb2=".60 .48 .36"/>
+    <material name="apt_wood" texture="apt_wood_texture" texrepeat="5 4" texuniform="true"/>
+    <material name="apt_tile" texture="apt_tile_texture" texrepeat="4 4" texuniform="true"/>
+    <material name="apt_rug" texture="apt_rug_texture" texrepeat="6 4" texuniform="true"/>
+    <material name="apt_wall" rgba=".82 .81 .75 1"/>
+    <material name="apt_blue_fabric" rgba=".12 .31 .49 1"/>
+    <material name="apt_dark_metal" rgba=".16 .19 .21 1" specular=".45"/>
+    <material name="apt_cabinet" rgba=".83 .82 .74 1"/>
+    <material name="apt_worktop" rgba=".27 .28 .28 1"/>
+  </asset>
+  <default>
+    <default class="apt_solid"><geom contype="2" conaffinity="3" friction=".9 .005 .0001" condim="4"/></default>
+    <default class="apt_visual"><geom contype="0" conaffinity="0" group="2"/></default>
+  </default>
+  <!-- Interior bounds x=-4..4, y=-3..3. One 1.2 m exterior entrance in the south wall. -->
+  <worldbody>
+    <light name="apt_living_light" pos="-2 -1.4 2.15" diffuse=".62 .59 .53" ambient=".10 .10 .10"/>
+    <light name="apt_kitchen_light" pos="2 1.6 2.15" diffuse=".64 .62 .57" ambient=".10 .10 .10"/>
+    <light name="apt_workshop_light" pos="2 -1.5 2.15" diffuse=".46 .50 .54" ambient=".08 .09 .10"/>
+    <geom name="apt_floor" type="box" pos="0 0 -.03" size="4 3 .03" material="apt_wood" class="apt_solid"/>
+    <geom name="apt_kitchen_floor" type="box" pos="2 1.5 .001" size="2 1.5 .001" material="apt_tile" class="apt_visual"/>
+    <geom name="apt_workshop_floor" type="box" pos="2 -1.5 .001" size="2 1.5 .001" rgba=".42 .43 .41 1" class="apt_visual"/>
+    <geom name="apt_west_wall" type="box" pos="-4.08 0 1.2" size=".08 3.08 1.2" material="apt_wall" class="apt_solid"/>
+    <geom name="apt_east_wall" type="box" pos="4.08 0 1.2" size=".08 3.08 1.2" material="apt_wall" class="apt_solid"/>
+    <geom name="apt_north_wall" type="box" pos="0 3.08 1.2" size="4.08 .08 1.2" material="apt_wall" class="apt_solid"/>
+    <geom name="apt_south_wall_west" type="box" pos="-1.1 -3.08 1.2" size="2.9 .08 1.2" material="apt_wall" class="apt_solid"/>
+    <geom name="apt_south_wall_east" type="box" pos="3.5 -3.08 1.2" size=".5 .08 1.2" material="apt_wall" class="apt_solid"/>
+    <geom name="apt_central_partition" type="box" pos="-.6 0 1.2" size=".08 .65 1.2" material="apt_wall" class="apt_solid"/>
+    <geom name="apt_living_rug" type="box" pos="-2 -1.3 .001" size="1.18 .78 .001" material="apt_rug" class="apt_visual"/>
+
+    <body name="apt_living_sofa" pos="-3.32 -1.15 0">
+      <geom name="apt_sofa_base" type="box" pos="0 0 .20" size=".38 .92 .20" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_sofa_cushion" type="box" pos=".02 0 .47" size=".36 .90 .08" material="apt_blue_fabric" class="apt_solid"/>
+      <geom name="apt_sofa_back" type="box" pos="-.32 0 .78" size=".10 .92 .30" material="apt_blue_fabric" class="apt_solid"/>
+      <geom name="apt_sofa_arm_n" type="box" pos="0 .96 .59" size=".38 .08 .20" material="apt_blue_fabric" class="apt_solid"/>
+      <geom name="apt_sofa_arm_s" type="box" pos="0 -.96 .59" size=".38 .08 .20" material="apt_blue_fabric" class="apt_solid"/>
+    </body>
+    <body name="apt_coffee_table" pos="-2.05 -1.30 0">
+      <geom name="apt_coffee_top" type="box" pos="0 0 .445" size=".52 .32 .025" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_coffee_leg_nw" type="box" pos="-.43 .24 .21" size=".025 .025 .21" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_coffee_leg_ne" type="box" pos=".43 .24 .21" size=".025 .025 .21" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_coffee_leg_sw" type="box" pos="-.43 -.24 .21" size=".025 .025 .21" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_coffee_leg_se" type="box" pos=".43 -.24 .21" size=".025 .025 .21" material="apt_dark_metal" class="apt_solid"/>
+    </body>
+    <body name="apt_bookshelf" pos="-2.55 -2.68 0">
+      <geom name="apt_bookshelf_left" type="box" pos="-.55 0 .82" size=".035 .20 .82" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_bookshelf_right" type="box" pos=".55 0 .82" size=".035 .20 .82" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_bookshelf_back" type="box" pos="0 .18 .82" size=".55 .025 .82" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_bookshelf_bottom" type="box" pos="0 0 .12" size=".55 .20 .025" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_bookshelf_mid" type="box" pos="0 0 .72" size=".55 .20 .025" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_bookshelf_upper" type="box" pos="0 0 1.28" size=".55 .20 .025" material="apt_wood" class="apt_solid"/>
+    </body>
+    <body name="apt_dining_table" pos="1.80 .15 0">
+      <geom name="apt_dining_top" type="box" pos="0 0 .69" size=".62 .38 .03" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_dining_leg_nw" type="box" pos="-.52 .29 .33" size=".03 .03 .33" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_dining_leg_ne" type="box" pos=".52 .29 .33" size=".03 .03 .33" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_dining_leg_sw" type="box" pos="-.52 -.29 .33" size=".03 .03 .33" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_dining_leg_se" type="box" pos=".52 -.29 .33" size=".03 .03 .33" material="apt_dark_metal" class="apt_solid"/>
+    </body>
+    <body name="apt_kitchen_counter" pos="3.43 1.33 0">
+      <geom name="apt_counter_base" type="box" pos="0 0 .39" size=".42 .42 .39" material="apt_cabinet" class="apt_solid"/>
+      <geom name="apt_counter_top" type="box" pos="0 0 .81" size=".44 .44 .03" material="apt_worktop" class="apt_solid"/>
+      <geom name="apt_counter_front_left" type="box" pos="-.425 -.20 .43" size=".004 .18 .29" rgba=".74 .73 .66 1" class="apt_visual"/>
+      <geom name="apt_counter_front_right" type="box" pos="-.425 .20 .43" size=".004 .18 .29" rgba=".74 .73 .66 1" class="apt_visual"/>
+      <geom name="apt_sink_basin" type="box" pos="0 -.12 .842" size=".18 .16 .004" rgba=".42 .45 .47 1" class="apt_visual"/>
+      <geom name="apt_sink_tap" type="capsule" fromto="-.16 -.12 .84 -.16 -.12 1.00" size=".012" material="apt_dark_metal" class="apt_visual"/>
+    </body>
+    <body name="apt_workshop_desk" pos="3.20 -1.55 0">
+      <geom name="apt_desk_top" type="box" pos="0 0 .645" size=".62 .38 .025" material="apt_worktop" class="apt_solid"/>
+      <geom name="apt_desk_leg_nw" type="box" pos="-.52 .29 .31" size=".03 .03 .31" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_desk_leg_ne" type="box" pos=".52 .29 .31" size=".03 .03 .31" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_desk_leg_sw" type="box" pos="-.52 -.29 .31" size=".03 .03 .31" material="apt_dark_metal" class="apt_solid"/>
+      <geom name="apt_desk_leg_se" type="box" pos=".52 -.29 .31" size=".03 .03 .31" material="apt_dark_metal" class="apt_solid"/>
+    </body>
+    <geom name="apt_pegboard" type="box" pos="3.99 -1.55 1.26" size=".02 .62 .42" rgba=".36 .28 .21 1" class="apt_visual"/>
+    <geom name="apt_control_box" type="box" pos="2.94 -1.55 .77" size=".15 .12 .10" material="apt_dark_metal" class="apt_solid"/>
+    <geom name="apt_gauge_face" type="cylinder" pos="2.783 -1.55 .80" euler="0 1.5708 0" size=".055 .004" rgba=".88 .85 .71 1" class="apt_visual"/>
+    <geom name="apt_gauge_needle" type="box" pos="2.778 -1.55 .81" size=".002 .035 .002" rgba=".69 .19 .14 1" class="apt_visual"/>
+    <geom name="apt_parts_tray" type="box" pos="3.50 -1.55 .684" size=".19 .14 .014" rgba=".26 .34 .38 1" class="apt_solid"/>
+
+    <geom name="apt_parking_outlet" type="box" pos="-3.995 1.86 .38" size=".006 .065 .05" rgba=".91 .90 .83 1" class="apt_visual"/>
+    <geom name="apt_parking_outlet_socket_1" type="sphere" pos="-3.988 1.84 .38" size=".006" rgba=".18 .18 .17 1" class="apt_visual"/>
+    <geom name="apt_parking_outlet_socket_2" type="sphere" pos="-3.988 1.88 .38" size=".006" rgba=".18 .18 .17 1" class="apt_visual"/>
+    <geom name="apt_living_poster" type="box" pos="-3.995 -1.20 1.55" size=".006 .28 .22" rgba=".56 .64 .62 1" class="apt_visual"/>
+    <geom name="apt_parking_poster" type="box" pos="-3.995 2.35 1.35" size=".006 .20 .17" rgba=".67 .52 .39 1" class="apt_visual"/>
+    <geom name="apt_plant_pot" type="cylinder" pos="-3.45 2.42 .12" size=".14 .12" rgba=".50 .35 .24 1" class="apt_solid"/>
+    <geom name="apt_plant_stem" type="capsule" fromto="-3.45 2.42 .23 -3.45 2.42 .62" size=".018" rgba=".18 .39 .20 1" class="apt_visual"/>
+    <geom name="apt_plant_leaf_1" type="ellipsoid" pos="-3.35 2.42 .52" size=".16 .06 .05" rgba=".18 .42 .20 1" class="apt_visual"/>
+    <geom name="apt_plant_leaf_2" type="ellipsoid" pos="-3.55 2.48 .58" size=".14 .06 .05" rgba=".22 .49 .25 1" class="apt_visual"/>
+  </worldbody>
+</mujoco>

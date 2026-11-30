@@ -21,7 +21,8 @@ def wait_for(path, name, timeout=30.):
 
 
 class Renderer:
-    def __init__(self, runtime, rate=15., width=640, height=480, *, io_runtime=None):
+    def __init__(self, runtime, rate=15., width=640, height=480, *,
+                 depth_width=None, depth_height=None, io_runtime=None):
         self.runtime = Path(runtime)
         self.io_runtime = Path(io_runtime) if io_runtime is not None else self.runtime
         wait_for(self.runtime / 'scene.mjb', 'runtime/scene.mjb')
@@ -32,12 +33,15 @@ class Renderer:
             self.robot.model.vis.quality.offsamples = 0
             self.robot.model.vis.quality.shadowsize = 1
         self.width, self.height = width, height
-        if rate <= 0 or width <= 0 or height <= 0:
+        self.depth_width = width if depth_width is None else depth_width
+        self.depth_height = height if depth_height is None else depth_height
+        if rate <= 0 or min(width, height, self.depth_width, self.depth_height) <= 0:
             raise ValueError('Camera rate and dimensions must be positive')
         self.period = 1. / rate
         self.option = mujoco.MjvOption()
         self.option.geomgroup[3] = 0
-        self.renderer = CameraRenderer(self.robot.model, height=height, width=width)
+        self.renderer = CameraRenderer(self.robot.model, height=height, width=width,
+                                       depth_height=self.depth_height, depth_width=self.depth_width)
         self.last_time = -1.
         self.frame = None
         self.f_info = self.height / (2 * math.tan(math.radians(60) / 2))
