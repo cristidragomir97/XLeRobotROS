@@ -11,12 +11,11 @@ from .model import prepare_scene
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ('upstream', 'runtime', 'world', 'world-assets', 'configuration', 'description'):
+    for name in ('upstream', 'runtime', 'world', 'world-assets'):
         parser.add_argument('--'+name, required=True)
     args = parser.parse_args()
     runtime = Path(args.runtime)
-    scene = prepare_scene(args.upstream, runtime, args.world, args.world_assets or None,
-                          args.configuration, args.description or None)
+    scene = prepare_scene(args.upstream, runtime, args.world, args.world_assets or None)
     model = mujoco.MjModel.from_xml_path(str(scene))
     temporary = runtime / 'scene.mjb.tmp'
     mujoco.mj_saveModel(model, str(temporary))

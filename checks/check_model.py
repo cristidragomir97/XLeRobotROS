@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Geometry/frame, motion, stopping, inertial and RGB-D contracts without running ROS."""
-import argparse
 import os
 from pathlib import Path
 import sys
@@ -17,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src/xlerobot_sim'))
 from xlerobot_sim.model import Robot, prepare_scene
 from xlerobot_sim.control_io import ControlExchange
-from xlerobot_sim.configuration import description_path, control_joints
+from xlerobot_sim.joints import description_path, CONTROL_JOINTS
 import struct
 import time
 
@@ -94,61 +93,24 @@ def verify_frames(robot, description):
 
 
 def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--configuration', choices=['standard','mod101'], default='standard')
-    configuration = parser.parse_args().configuration
-    expected_count = len(control_joints(configuration))
+    expected_count = len(CONTROL_JOINTS)
     with tempfile.TemporaryDirectory(prefix='xlerobot-check-') as directory:
-        description = description_path(configuration, directory)
-        path = prepare_scene(ROOT / 'upstream/simulation/mujoco', directory, configuration=configuration, description=description)
+        description = description_path()
+        path = prepare_scene(ROOT / 'upstream/simulation/mujoco', directory)
         robot = Robot(path)
-        if configuration == 'mod101':
-            robot.step([0.,0.,0.],1500)
-            for name in robot.control_names[3:-2]:
-                joint = robot.model.joint(name)
-                low, high = robot.model.jnt_range[joint.id]
-                assert low <= robot.data.qpos[joint.qposadr[0]] <= high, name
-                source = ET.parse(description).getroot()
-                limit = source.find(f"joint[@name='{name}']/limit")
-                hardware = source.find(f"ros2_control/joint[@name='{name}']/command_interface")
-                assert np.allclose([low,high], [float(limit.get('lower')),float(limit.get('upper'))])
-                assert np.allclose([low,high], [float(hardware.find("param[@name='min']").text),float(hardware.find("param[@name='max']").text)])
-            print('PASS: settled Mod101 joints stay inside matching URDF/MuJoCo/control limits')
-            from check_tower_clearance import Clearance
-            clearance = Clearance(robot)
-            assert not any(clearance.pairs(side) for side in ('L','R')), 'Settled arm meshes intersect the tower'
-            print('PASS: settled Mod101 arm/tower triangle meshes do not intersect')
         verify_frames(robot, description)
         # Gripper visuals must use detailed source meshes, not convex collision
         # decompositions accidentally displayed as jaws.
-        if configuration == 'standard':
-            for mesh in ('full_Fixed_Jaw', 'full_Fixed_Jaw_Motor', 'full_Moving_Jaw'):
-                assert robot.model.mesh_facenum[robot.model.mesh(mesh).id] > 1000
-            for name in ('Fixed_Jaw', 'Moving_Jaw', 'Fixed_Jaw_2', 'Moving_Jaw_2'):
-                body = robot.model.body(name).id
-                geoms = range(robot.model.body_geomadr[body],
-                              robot.model.body_geomadr[body]+robot.model.body_geomnum[body])
-                visible = [g for g in geoms if robot.model.geom_group[g] == 2]
-                assert len(visible) == (2 if name.startswith('Fixed') else 1)
-                assert all(robot.model.geom_contype[g] == 0 and robot.model.geom_conaffinity[g] == 0 for g in visible)
-            print('PASS: detailed gripper chassis/motor meshes on both arms; collision hulls hidden')
-        else:
-            source = ET.parse(description).getroot()
-            for side in ('L','R'):
-                arm = [j for j in source.findall('joint') if j.get('name').startswith(f'mod101_{side}_')]
-                rails = [b for j in arm for b in source.find(f"link[@name='{j.find('child').get('link')}']").findall('visual/geometry/box')]
-                assert sum(np.allclose(np.fromstring(b.get('size'),sep=' '), [.14,.02,.02]) for b in rails) == 2
-            assert len(source.findall('joint/mimic')) == 4
-            # Physical equality constraints must carry the rack sliders with both motors.
-            robot.set_positions(['mod101_L_6','mod101_R_6'], [1.,1.])
-            robot.step([0.,0.,0.],1000)
-            for joint in source.findall('joint'):
-                mimic = joint.find('mimic')
-                if mimic is not None:
-                    actual = robot.data.qpos[robot.model.joint(joint.get('name')).qposadr[0]]
-                    master = robot.data.qpos[robot.model.joint(mimic.get('joint')).qposadr[0]]
-                    assert abs(actual-master*float(mimic.get('multiplier'))) < .0002
-            print('PASS: two 140/140 mm Mod101 arms, six arm axes plus PG motor and four physical rack mimics')
+        for mesh in ('full_Fixed_Jaw', 'full_Fixed_Jaw_Motor', 'full_Moving_Jaw'):
+            assert robot.model.mesh_facenum[robot.model.mesh(mesh).id] > 1000
+        for name in ('Fixed_Jaw', 'Moving_Jaw', 'Fixed_Jaw_2', 'Moving_Jaw_2'):
+            body = robot.model.body(name).id
+            geoms = range(robot.model.body_geomadr[body],
+                          robot.model.body_geomadr[body]+robot.model.body_geomnum[body])
+            visible = [g for g in geoms if robot.model.geom_group[g] == 2]
+            assert len(visible) == (2 if name.startswith('Fixed') else 1)
+            assert all(robot.model.geom_contype[g] == 0 and robot.model.geom_conaffinity[g] == 0 for g in visible)
+        print('PASS: detailed gripper chassis/motor meshes on both arms; collision hulls hidden')
         # Removing ground support must produce gravity-driven falling, not an
         # imposed chassis height. Wheels are the only base actuators.
         assert robot.model.joint('floating_base').type == mujoco.mjtJoint.mjJNT_FREE
@@ -236,7 +198,7 @@ def main():
             robot_pixels = geometry & robot.robot_geom_mask[np.clip(ids, 0, robot.model.ngeom-1)]
             assert robot_pixels.sum() > 100, 'Self-filter must identify the full robot'
             print(f'PASS: self-filter identifies {robot_pixels.sum()} robot pixels without masking the wall')
-        home_path = prepare_scene(ROOT / 'upstream/simulation/mujoco', Path(directory)/'home', 'robocasa_home', configuration=configuration, description=description)
+        home_path = prepare_scene(ROOT / 'upstream/simulation/mujoco', Path(directory)/'home', 'robocasa_home')
         home = Robot(home_path)
         assert len(home.joint_ids) == expected_count, 'Furniture joints must not leak into robot joint states'
         fridge = home.model.body('kitchen_fridge').id

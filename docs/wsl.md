@@ -25,7 +25,7 @@ The default `apartment` world is a compact furnished 8 × 6 m layout.
 `robocasa_home` retains the earlier larger home; `room` is a diagnostic room,
 and `empty` is a plane. See the [apartment layout](apartment.md). Copy
 `.env.example` to `.env` to set
-`XLEROBOT_WORLD`, `XLEROBOT_CONFIGURATION`, `XLEROBOT_ODOMETRY`,
+`XLEROBOT_WORLD`, `XLEROBOT_ODOMETRY`,
 `XLEROBOT_MODE`, `XLEROBOT_NAV`, and `XLEROBOT_CAMERA_RATE`. Run the same
 `docker compose up`
 command after changing them. Compose recreates the service when its command
@@ -38,7 +38,7 @@ the physics and control handoff files use container-local `tmpfs`.
 
 To save a map for localization, opt in **before mapping** with
 `docker compose -f docker-compose.yml -f docker-compose.maps.yml up`. This
-keeps a separate database per world, arm configuration and odometry mode in
+keeps a separate database per world and odometry mode in
 the `xlerobot_xlerobot-maps` volume. Stop with the same file pair, set
 `XLEROBOT_MODE=localization` in `.env`, then start with that pair again. The
 saved-map path has previously triggered RTAB-Map's `Memory::addLink`

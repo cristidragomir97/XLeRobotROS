@@ -6,7 +6,7 @@
 
 | Package | Responsibility |
 |---|---|
-| `xlerobot_description` | Complete robot URDF, meshes and the Mod101 variant |
+| `xlerobot_description` | Complete robot URDF and meshes |
 | `xlerobot_control` | `ros2_control` hardware adapter for MuJoCo |
 | `xlerobot_sim` | Simulation, RGB-D/IMU sensors, world, launch files and SLAM/Nav2 setup |
 
@@ -17,7 +17,7 @@ Upstream repositories stay as pinned submodules; the integration lives in `src/`
 | Interface | Type / purpose |
 |---|---|
 | `/cmd_vel` | `geometry_msgs/Twist`, body-frame X/Y and yaw |
-| `/joint_states` | 17 (`standard`) or 19 (`mod101`): arms/tools, three wheels, head pan/tilt |
+| `/joint_states` | 17: arms/tools, three wheels, head pan/tilt |
 | `/left_arm_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
 | `/right_arm_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
 | `/head_controller/follow_joint_trajectory` | `control_msgs/FollowJointTrajectory` |
@@ -89,7 +89,7 @@ required STS nested submodule and select these upstream packages:
 The live controller manager runs at 50 Hz, with `joint_state_broadcaster`,
 `base_controller` (`OmniWheelDriveController`), and standard trajectory controllers
 for left arm, right arm, and head. It owns 17 hardware command interfaces and
-34 position/velocity state interfaces with original arms, or 19/38 with Mod101. The standard controllers own trajectory actions and joint-state publication.
+34 position/velocity state interfaces. The controllers own trajectory actions and joint-state publication.
 
 ```bash
 ros2 control list_controllers

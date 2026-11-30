@@ -36,8 +36,7 @@ Run model and runtime checks only against simulation. Some checks move the
 base, head or arms. With the development service active, use its sourced shell:
 
 ```bash
-python3 checks/check_model.py --configuration standard
-python3 checks/check_model.py --configuration mod101
+python3 checks/check_model.py
 python3 checks/check_apartment.py --runtime /run/xlerobot
 python3 docker/rendering/check_rendering.py --require-accelerated
 python3 checks/check_runtime.py

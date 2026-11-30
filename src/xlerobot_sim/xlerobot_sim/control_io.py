@@ -8,7 +8,6 @@ import numpy as np
 MAGIC = 0x584C45524F424F54
 CAPACITY = 64
 SIZE = 1592
-from .configuration import WHEEL_JOINTS
 
 class ControlExchange:
     def __init__(self, path, robot):

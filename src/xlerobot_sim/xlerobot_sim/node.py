@@ -40,8 +40,6 @@ class Simulator(Node):
         self.declare_parameter('runtime', '/workspace/xlerobot/.runtime')
         self.declare_parameter('io_runtime', '/workspace/xlerobot/.runtime')
         self.declare_parameter('world', 'apartment')
-        self.declare_parameter('configuration', 'standard')
-        self.declare_parameter('description', '')
         self.declare_parameter('world_assets', '')
         self.declare_parameter('headless', False)
         self.declare_parameter('camera_rate', 15.0)
@@ -55,7 +53,7 @@ class Simulator(Node):
         # The compiler retains large mesh/texture caches. Isolate preparation
         # from the long-lived physics owner and reuse the exact compiled model.
         command = [sys.executable, '-m', 'xlerobot_sim.prepare_model']
-        for parameter in ('upstream', 'runtime', 'world', 'world_assets', 'configuration', 'description'):
+        for parameter in ('upstream', 'runtime', 'world', 'world_assets'):
             command.extend(['--'+parameter.replace('_', '-'), str(self.get_parameter(parameter).value)])
         subprocess.run(command, check=True)
         self.path = self.runtime / 'scene.mjb'
