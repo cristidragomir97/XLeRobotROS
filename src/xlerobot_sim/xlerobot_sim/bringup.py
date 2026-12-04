@@ -9,6 +9,7 @@ from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+import yaml
 from xlerobot_sim.world import default_assets
 from xlerobot_sim.control_setup import controller_file, control_description
 from xlerobot_sim.joints import description_path
@@ -31,6 +32,7 @@ def setup(context):
         if io_runtime != runtime:
             (runtime / filename).unlink(missing_ok=True)  # remove pre-tmpfs artifacts
     mode, odometry, slam = value('mode'), value('odometry'), value('slam')
+    publish_mapping_grid = mode != 'none' and slam in ('rtabmap', 'toolbox')
     # Keep wheel and visual odometry sessions in separate map databases.
     suffix = '_wheel' if odometry == 'wheel' else ''
     database = value('database') or str(Path(value('map_dir')) / f"{value('world')}{suffix}.db")
@@ -130,12 +132,14 @@ def setup(context):
                   'Grid/3D': 'false', 'Grid/RangeMax': '8.0',
                   'Grid/CellSize': '0.05', 'Grid/MaxGroundHeight': '0.1',
                   'Grid/MaxObstacleHeight': '2.0',
+                  'GridGlobal/FootprintRadius': '0.0',
                   'Rtabmap/DetectionRate': '3.0',
                   'Mem/DepthCompressionFormat': '.png',
                   'Mem/IncrementalMemory': 'false' if mode == 'localization' else 'true',
                   'Mem/InitWMWithAllNodes': 'true' if mode == 'localization' else 'false'}
+        grid_remaps = [('map', '/mapping/raw_grid'), ('grid_map', '/mapping/raw_grid')]
         actions.append(Node(package='rtabmap_slam', executable='rtabmap', name='rtabmap',
-                            parameters=[params], remappings=camera_remaps + [('grid_map', '/map')],
+                            parameters=[params], remappings=camera_remaps + grid_remaps,
                             output='screen'))
     if slam == 'rtabmap' and value('depth_cloud') == 'true':
         actions.append(Node(package='rtabmap_util', executable='point_cloud_xyzrgb',
@@ -165,7 +169,14 @@ def setup(context):
         if mode == 'localization':
             toolbox_params[1]['map_file_name'] = value('map_file')
         actions.append(Node(package='slam_toolbox', executable='async_slam_toolbox_node',
-                            name='slam_toolbox', output='screen', parameters=toolbox_params))
+                            name='slam_toolbox', output='screen', parameters=toolbox_params,
+                            remappings=[('/map', '/mapping/raw_grid')]))
+    nav_config = share / 'config/nav2.yaml'
+    if publish_mapping_grid:
+        costmap = yaml.safe_load(nav_config.read_text())['global_costmap']['global_costmap']
+        footprint = costmap['ros__parameters']['footprint']
+        actions.append(Node(package='xlerobot_sim', executable='footprint_map', output='screen',
+                            parameters=[{'use_sim_time': True, 'footprint': footprint}]))
     if value('nav') == 'true':
         servers = [('nav2_controller', 'controller_server'),
                    ('nav2_planner', 'planner_server'), ('nav2_bt_navigator', 'bt_navigator'),
@@ -175,12 +186,14 @@ def setup(context):
             remaps = []
             if executable in ('controller_server', 'velocity_smoother'):
                 remaps.append(('cmd_vel', '/cmd_vel_nav'))
+            if publish_mapping_grid and executable in ('planner_server', 'controller_server'):
+                remaps.append(('/map', '/mapping/raw_grid'))
             if executable == 'velocity_smoother':
                 remaps.append(('cmd_vel_smoothed', '/cmd_vel'))
             if executable == 'bt_navigator':
                 params['default_nav_to_pose_bt_xml'] = str(share / 'config/navigate_to_pose.xml')
             actions.append(Node(package=package, executable=executable, name=executable,
-                                parameters=[str(share / 'config/nav2.yaml'), params],
+                                parameters=[str(nav_config), params],
                                 remappings=remaps, output='screen'))
         actions.append(Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
                             name='lifecycle_manager_navigation', parameters=[{
