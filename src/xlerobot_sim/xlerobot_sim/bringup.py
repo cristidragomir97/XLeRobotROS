@@ -168,16 +168,19 @@ def setup(context):
                             name='slam_toolbox', output='screen', parameters=toolbox_params))
     if value('nav') == 'true':
         servers = [('nav2_controller', 'controller_server'),
-                   ('nav2_planner', 'planner_server'), ('nav2_smoother', 'smoother_server'),
-                   ('nav2_behaviors', 'behavior_server'), ('nav2_bt_navigator', 'bt_navigator'),
+                   ('nav2_planner', 'planner_server'), ('nav2_bt_navigator', 'bt_navigator'),
                    ('nav2_velocity_smoother', 'velocity_smoother')]
         for package, executable in servers:
-            remaps = [('cmd_vel', '/cmd_vel_nav')] if executable in ('controller_server', 'behavior_server', 'velocity_smoother') else []
+            params = {'use_sim_time': True, 'enable_stamped_cmd_vel': False}
+            remaps = []
+            if executable in ('controller_server', 'velocity_smoother'):
+                remaps.append(('cmd_vel', '/cmd_vel_nav'))
             if executable == 'velocity_smoother':
-                remaps += [('cmd_vel_smoothed', '/cmd_vel')]
+                remaps.append(('cmd_vel_smoothed', '/cmd_vel'))
+            if executable == 'bt_navigator':
+                params['default_nav_to_pose_bt_xml'] = str(share / 'config/navigate_to_pose.xml')
             actions.append(Node(package=package, executable=executable, name=executable,
-                                parameters=[str(share / 'config/nav2.yaml'),
-                                            {'use_sim_time': True, 'enable_stamped_cmd_vel': False}],
+                                parameters=[str(share / 'config/nav2.yaml'), params],
                                 remappings=remaps, output='screen'))
         actions.append(Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
                             name='lifecycle_manager_navigation', parameters=[{
