@@ -1,4 +1,4 @@
-"""Head RGB-D + base IMU; wheel feedback supplies odometry; RTAB-Map owns map transforms."""
+"""Bring up fused wheel and visual odometry with RTAB-Map SLAM."""
 import sys
 from pathlib import Path
 
@@ -38,7 +38,10 @@ def setup(context):
     # Start with grids from the new sensor configuration. Older depth-only
     # databases can still be selected explicitly for localization.
     suffix = '_wheel' if odometry == 'wheel' else ''
-    database = value('database') or str(Path(value('map_dir')) / f"{value('world')}{suffix}_scan.db")
+    world = value('world')
+    # The closed entrance changes observed occupancy for the apartment.
+    scene = 'apartment_closed' if world == 'apartment' else world
+    database = value('database') or str(Path(value('map_dir')) / f"{scene}{suffix}_scan.db")
     if mode not in ('mapping', 'localization', 'none'):
         raise ValueError('mode must be mapping, localization, or none')
     if odometry not in ('wheel', 'rgbd', 'ground_truth'):
@@ -60,11 +63,11 @@ def setup(context):
                      ('depth/image', '/camera/depth_filtered/image_raw'),
                      ('imu', '/imu/data')]
     rgbd_params = {'use_sim_time': True, 'frame_id': 'base_footprint',
-                   'odom_frame_id': 'odom', 'approx_sync': False,
+                   'odom_frame_id': 'visual_odom', 'approx_sync': False,
                    'qos': 1, 'qos_camera_info': 1, 'qos_imu': 2,
-                   'wait_imu_to_init': True, 'publish_tf': True,
+                   'wait_imu_to_init': True, 'publish_tf': False,
                    'Reg/Force3DoF': 'true', 'Vis/MinInliers': '15',
-                   'guess_frame_id': 'wheel_odom', 'publish_null_when_lost': False,
+                   'publish_null_when_lost': False,
                    'Odom/Strategy': '0', 'Odom/ResetCountdown': '10'}
     simulator = Node(package='xlerobot_sim', executable='sim', output='screen', parameters=[{
         'upstream': value('upstream'), 'runtime': value('runtime'),
@@ -97,7 +100,7 @@ def setup(context):
         if libpython.is_file():
             manager_env['additional_env'] = {'DYLD_INSERT_LIBRARIES': str(libpython)}
     manager = Node(package='controller_manager', executable='ros2_control_node',
-                   name='controller_manager', output='screen', parameters=[controller_file(wheel_tf=odometry != 'ground_truth',
+                   name='controller_manager', output='screen', parameters=[controller_file(wheel_tf=odometry == 'wheel',
                        odom_frame='wheel_odom' if odometry == 'rgbd' else 'odom'),
                        {'use_sim_time': True}], **manager_env,
                    remappings=[('~/robot_description', '/robot_description')])
@@ -123,16 +126,20 @@ def setup(context):
     if slam == 'rtabmap' and odometry == 'rgbd':
         actions.append(Node(package='rtabmap_odom', executable='rgbd_odometry',
                             name='rgbd_odometry', parameters=[rgbd_params],
-                            remappings=camera_remaps, output='screen'))
+                            remappings=camera_remaps + [('odom', '/visual_odometry')], output='screen'))
+        actions.append(Node(package='robot_localization', executable='ekf_node', name='odom_filter',
+                            parameters=[str(share / 'config/odom_filter.yaml'), {'use_sim_time': True}],
+                            remappings=[('odometry/filtered', '/odom')], output='screen'))
     if mapping_scan:
         actions.append(Node(package='tf2_ros', executable='static_transform_publisher',
                             arguments=['--z', str(SCAN_HEIGHT), '--frame-id', 'base_footprint',
                                        '--child-frame-id', SCAN_FRAME]))
         params = {'use_sim_time': True, 'frame_id': 'base_footprint',
                   'map_frame_id': 'map', 'subscribe_depth': True, 'subscribe_scan': True,
-                  'subscribe_odom_info': odometry == 'rgbd', 'approx_sync': False,
-                  # Camera planes are synchronized; wheel pose is interpolated from TF.
-                  'odom_frame_id': 'odom' if odometry == 'wheel' else '',
+                  'approx_sync': False,
+                  # RGB, depth and scan share a timestamp. Interpolate odometry
+                  # at that timestamp without coupling SLAM to visual diagnostics.
+                  'odom_frame_id': 'odom',
                   'qos': 2, 'qos_odom': 2, 'qos_imu': 2,
                   'database_path': database,
                   'Reg/Force3DoF': 'true', 'Grid/Sensor': '2',
@@ -219,7 +226,7 @@ def generate_launch_description():
                 'runtime': '/workspace/xlerobot/.runtime',
                 'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'apartment',
                 'world_assets': default_assets(), 'headless': 'false',
-                'mode': 'mapping', 'odometry': 'wheel',
+                'mode': 'mapping', 'odometry': 'rgbd',
                 'slam': 'rtabmap', 'map_file': '',
                 'camera_rate': '15.0', 'nav': 'true', 'rviz': 'false',
                 'depth_cloud': 'true',

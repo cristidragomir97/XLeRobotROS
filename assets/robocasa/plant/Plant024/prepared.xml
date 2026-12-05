@@ -1,0 +1,66 @@
+<mujoco model="model">
+  <option timestep="0.002" gravity="0.0 0.0 -9.81" />
+  <compiler angle="radian" />
+  <asset>
+    <mesh file="visual/Plant024.obj" name="Plant024_vis" scale="0.6 0.6 0.6" />
+    <texture file="visual/T_BC001.png" name="Plant024_material" type="2d" />
+    <material name="Plant024_material" rgba="1 1 1 1.0" texture="Plant024_material" shininess="0.0" specular="0.3103448502657381" />
+    <mesh file="collision/collision_mesh_collision_0.obj" name="Plant024_collision_mesh_0" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_1.obj" name="Plant024_collision_mesh_1" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_2.obj" name="Plant024_collision_mesh_2" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_3.obj" name="Plant024_collision_mesh_3" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_4.obj" name="Plant024_collision_mesh_4" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_5.obj" name="Plant024_collision_mesh_5" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_6.obj" name="Plant024_collision_mesh_6" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_7.obj" name="Plant024_collision_mesh_7" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_8.obj" name="Plant024_collision_mesh_8" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_9.obj" name="Plant024_collision_mesh_9" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_10.obj" name="Plant024_collision_mesh_10" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_11.obj" name="Plant024_collision_mesh_11" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_12.obj" name="Plant024_collision_mesh_12" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_13.obj" name="Plant024_collision_mesh_13" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_14.obj" name="Plant024_collision_mesh_14" scale="0.6 0.6 0.6" />
+    <mesh file="collision/collision_mesh_collision_15.obj" name="Plant024_collision_mesh_15" scale="0.6 0.6 0.6" />
+  </asset>
+  <default>
+    <default class="visual">
+      <geom conaffinity="0" contype="0" group="1" type="mesh" />
+    </default>
+    <default class="collision">
+      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0" />
+    </default>
+    <default class="spawn">
+      <geom group="0" rgba="1 1 1 0.5" contype="0" conaffinity="0" />
+      <site group="0" rgba="1 1 1 0.5" />
+    </default>
+    <default class="region">
+      <geom group="1" conaffinity="0" contype="0" rgba="0 1 0 0" mass="0" />
+    </default>
+  </default>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom mesh="Plant024_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Plant024_material" />
+        <geom class="region" name="reg_bbox" type="box" pos="-0.0002147789999999969 -0.00022568700000000078 -0.0003357360000000004" size="0.057759218999999994 0.061673637 0.06676697399999999" />
+        <geom mesh="Plant024_collision_mesh_0" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_1" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_2" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_3" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_4" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_5" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_6" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_7" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_8" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_9" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_10" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_11" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_12" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_13" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_14" type="mesh" class="collision" />
+        <geom mesh="Plant024_collision_mesh_15" type="mesh" class="collision" />
+        <inertial pos="-0.002549473437198664 0.0067289347700616 -0.014014756013436864" quat="0.9371579849573008 -0.01680361999612845 -0.07080957437752196 0.34123093904608254" mass="0.9816658763624435" diaginertia="0.0009982606929011422 0.000933482325712959 0.0006368690738475197" />
+      </body>
+    </body>
+  </worldbody>
+  <actuator />
+</mujoco>

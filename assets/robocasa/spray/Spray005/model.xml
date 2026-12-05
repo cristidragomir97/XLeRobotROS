@@ -1,0 +1,55 @@
+<mujoco model="model">
+  <option timestep="0.002" gravity="0.0 0.0 -9.81"/>
+  <compiler angle="radian"/>
+  <asset>
+    <mesh file="visual/Spray005.obj" name="Spray005_vis"/>
+    <mesh file="visual/Clear.obj" name="Spray005_Clear_vis"/>
+    <mesh file="visual/Prop.obj" name="Spray005_Prop_vis"/>
+    <texture file="visual/T_BC001.png" name="Spray005_Clear_material" type="2d"/>
+    <material name="Spray005_Clear_material" rgba="1 1 1 0.20000000298023224" texture="Spray005_Clear_material" shininess="0.5" specular="0.3103448502657381"/>
+    <texture file="visual/T_BC001.png" name="Spray005_material" type="2d"/>
+    <material name="Spray005_material" rgba="1 1 1 1.0" texture="Spray005_material" shininess="0.5" specular="0.3103448502657381"/>
+    <texture file="visual/T_BC001.png" name="Spray005_Prop_material" type="2d"/>
+    <material name="Spray005_Prop_material" rgba="1 1 1 0.9030928015708923" texture="Spray005_Prop_material" shininess="0.5" specular="0.3103448502657381"/>
+    <mesh file="collision/collision_mesh_collision_0.obj" name="Spray005_collision_mesh_0"/>
+    <mesh file="collision/collision_mesh_collision_1.obj" name="Spray005_collision_mesh_1"/>
+    <mesh file="collision/collision_mesh_collision_2.obj" name="Spray005_collision_mesh_2"/>
+    <mesh file="collision/collision_mesh_collision_3.obj" name="Spray005_collision_mesh_3"/>
+    <mesh file="collision/collision_mesh_collision_4.obj" name="Spray005_collision_mesh_4"/>
+  </asset>
+  <default>
+    <default class="visual">
+      <geom conaffinity="0" contype="0" group="1" type="mesh"/>
+    </default>
+    <default class="collision">
+      <geom group="0" rgba="0.5 0 0 0.5" density="1.0" solref="0.004 1" solimp="0.998 0.998 0.001"/>
+    </default>
+    <default class="spawn">
+      <geom group="0" rgba="1 1 1 0.5" contype="0" conaffinity="0"/>
+      <site group="0" rgba="1 1 1 0.5"/>
+    </default>
+    <default class="region">
+      <geom group="1" conaffinity="0" contype="0" rgba="0 1 0 0" mass="0"/>
+    </default>
+  </default>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom mesh="Spray005_Clear_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Spray005_Clear_material"/>
+        <body name="Spray005">
+          <geom mesh="Spray005_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Spray005_material"/>
+        </body>
+        <body name="Spray005_Prop">
+          <geom mesh="Spray005_Prop_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Spray005_Prop_material"/>
+        </body>
+        <geom class="region" name="reg_bbox" type="box" pos="-1.0749999999996873e-06 -2.1349999999996372e-05 -0.00021706999999999976" size="0.050686295000000006 0.06758742000000001 0.14546616"/>
+        <geom mesh="Spray005_collision_mesh_0" type="mesh" class="collision"/>
+        <geom mesh="Spray005_collision_mesh_1" type="mesh" class="collision"/>
+        <geom mesh="Spray005_collision_mesh_2" type="mesh" class="collision"/>
+        <geom mesh="Spray005_collision_mesh_3" type="mesh" class="collision"/>
+        <geom mesh="Spray005_collision_mesh_4" type="mesh" class="collision"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator/>
+</mujoco>

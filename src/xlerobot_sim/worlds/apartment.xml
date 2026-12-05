@@ -29,6 +29,15 @@
     <geom name="apt_north_wall" type="box" pos="0 3.08 1.2" size="4.08 .08 1.2" material="apt_wall" class="apt_solid"/>
     <geom name="apt_south_wall_west" type="box" pos="-1.1 -3.08 1.2" size="2.9 .08 1.2" material="apt_wall" class="apt_solid"/>
     <geom name="apt_south_wall_east" type="box" pos="3.5 -3.08 1.2" size=".5 .08 1.2" material="apt_wall" class="apt_solid"/>
+    <body name="apt_front_door" pos="2.4 -3.08 0">
+      <geom name="apt_door_leaf" type="box" pos="0 0 1.055" size=".58 .028 1.035" rgba=".30 .22 .16 1" class="apt_solid"/>
+      <geom name="apt_door_jamb_west" type="box" pos="-.59 0 1.065" size=".011 .08 1.065" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_door_jamb_east" type="box" pos=".59 0 1.065" size=".011 .08 1.065" material="apt_wood" class="apt_solid"/>
+      <geom name="apt_door_header" type="box" pos="0 0 2.25" size=".60 .08 .15" material="apt_wall" class="apt_solid"/>
+      <geom name="apt_door_panel" type="box" pos="0 .029 1.11" size=".44 .004 .83" rgba=".36 .27 .19 1" class="apt_visual"/>
+      <geom name="apt_door_lock" type="cylinder" pos=".47 .032 1.02" euler="1.5708 0 0" size=".035 .007" material="apt_dark_metal" class="apt_visual"/>
+      <geom name="apt_door_handle" type="capsule" fromto=".47 .055 1.02 .36 .055 1.02" size=".012" material="apt_dark_metal" class="apt_visual"/>
+    </body>
     <geom name="apt_central_partition" type="box" pos="-.6 0 1.2" size=".08 .65 1.2" material="apt_wall" class="apt_solid"/>
     <geom name="apt_living_rug" type="box" pos="-2 -1.3 .001" size="1.18 .78 .001" material="apt_rug" class="apt_visual"/>
 

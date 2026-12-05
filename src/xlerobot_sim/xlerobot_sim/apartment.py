@@ -90,11 +90,15 @@ def add_apartment(destination, assets_dir):
     instances = [
         instance('Refrigerator040', 'apt_fridge', (3.35, 2.37), 0),
         instance('Stove066', 'apt_stove', (2.15, 2.56), 0),
-        instance('GlassCup008', 'apt_coffee_cup', (-2.23, -1.30), .47, loose=True),
-        instance('GlassCup008', 'apt_dining_cup', (1.52, .12), .72, loose=True),
-        instance('HoneyBottle002', 'apt_dining_bottle', (2.12, .12), .72, loose=True),
-        instance('GlassCup008', 'apt_kitchen_cup', (3.38, 1.52), .84, loose=True),
-        instance('HoneyBottle002', 'apt_workshop_bottle', (3.40, -1.28), .67, loose=True),
+        instance('GlassCup008', 'apt_drinking_glass', (-2.23, -1.30), .47, loose=True),
+        instance('Plant024', 'apt_table_plant', (-1.84, -1.42), .47, loose=True),
+        instance('Pizza001', 'apt_pizza', (1.66, .13), .72, loose=True),
+        instance('Pitcher004', 'apt_pitcher', (2.12, .29), .72, loose=True),
+        instance('HoneyBottle002', 'apt_honey', (2.19, -.04), .72, loose=True),
+        instance('Kettle003', 'apt_kettle', (3.34, 1.58), .84, loose=True),
+        instance('Whisk006', 'apt_whisk', (3.62, 1.35), .84, loose=True),
+        instance('DigitalScale007', 'apt_scale', (3.48, -1.55), .698, loose=True),
+        instance('Spray005', 'apt_spray_bottle', (3.39, -1.29), .67, loose=True),
     ]
 
     # Four chairs remain separate solid bodies; seat, back and legs all collide.
@@ -122,18 +126,6 @@ def add_apartment(destination, assets_dir):
                           pos=f'3.965 {-2.05 + column * .14} {1.02 + row * .16}',
                           size='.007', rgba='.12 .11 .10 1', **{'class': 'apt_visual'})
 
-    for index, (x, y, top, rgba) in enumerate([
-            (-1.88, -1.28, .47, '.80 .17 .13 1'),
-            (3.50, -1.55, .698, '.14 .45 .78 1'),
-            (3.60, -1.55, .698, '.21 .62 .27 1')]):
-        half = (.015, .015, .020)
-        body = ET.SubElement(world, 'body', name=f'apt_block_{index}',
-                             pos=f'{x} {y} {top + half[2] + .002}')
-        ET.SubElement(body, 'freejoint', name=f'apt_block_{index}_free')
-        ET.SubElement(body, 'inertial', pos='0 0 0', mass='.035',
-                      diaginertia='.00000365 .00000365 .00000263')
-        box(f'apt_block_{index}_geom', (0, 0, 0), half, rgba, body=body)
-
     headlight = scene.find('visual/headlight')
     headlight.set('ambient', '.15 .15 .15')
     headlight.set('diffuse', '.3 .3 .3')
@@ -149,6 +141,7 @@ def add_apartment(destination, assets_dir):
     tree.write(destination, encoding='unicode')
     layout = {'world': 'apartment', 'interior_bounds_m': [[-4, -3], [4, 3]],
               'interior_height_m': 2.4, 'entrance_south_x_m': [1.8, 3.0],
+              'entrance_door': 'closed',
               'partition_x_m': -.6, 'partition_y_m': [-.65, .65],
               'north_passage_width_m': 2.35, 'south_passage_width_m': 2.35,
               'spawn_xy_m': [-2.70, 1.55], 'spawn_yaw_deg': -15,

@@ -29,6 +29,13 @@ def main():
     entrance = (model.geom_pos[east, 0] - model.geom_size[east, 0]
                 - model.geom_pos[west, 0] - model.geom_size[west, 0])
     assert math.isclose(entrance, 1.2, abs_tol=.01)
+    assert layout['entrance_door'] == 'closed'
+    # Test the base-height ray through the middle of the opening.
+    hit = np.empty(1, dtype=np.int32)
+    groups = np.array([1, 1, 0, 0, 0, 0], dtype=np.uint8)
+    distance = mujoco.mj_ray(model, data, np.array([2.4, -2.5, .2]),
+                             np.array([0., -1., 0.]), groups, True, -1, hit)
+    assert hit[0] == geom('apt_door_leaf') and 0 < distance < .65
     partition = geom('apt_central_partition')
     assert math.isclose(3 - model.geom_size[partition, 1], 2.35, abs_tol=.01)
     for name, height in [('apt_coffee_top', .47), ('apt_dining_top', .72),
@@ -41,14 +48,15 @@ def main():
         mujoco.mj_step(model, data)
     assert np.isfinite(data.qpos).all()
     loose = [item['name'] for item in layout['instances'] if item['loose']]
-    loose += [f'apt_block_{index}' for index in range(3)]
+    asset_ids = [item['asset'] for item in layout['instances']]
+    assert len(set(asset_ids)) == len(asset_ids)
     speeds = []
     for name in loose:
         body = data.body(name)
         assert -4 < body.xpos[0] < 4 and -3 < body.xpos[1] < 3 and body.xpos[2] > 0
         speeds.append(float(np.linalg.norm(body.cvel[3:])))
     assert max(speeds) < .05, f'Loose props have not settled: {max(speeds):.3f} m/s'
-    print(f'PASS: 8 × 6 m apartment; 1.2 m entrance; 2.35 m passages; '
+    print(f'PASS: 8 × 6 m apartment; closed 1.2 m entrance; 2.35 m passages; '
           f'0 initial contacts; {len(loose)} loose props settled')
 
 

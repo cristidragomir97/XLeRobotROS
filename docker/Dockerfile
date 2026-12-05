@@ -19,6 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-omni-wheel-drive-controller ros-jazzy-joint-trajectory-controller \
     ros-jazzy-joy-teleop \
     && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ros-jazzy-robot-localization \
+    && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv --system-site-packages /opt/xlerobot-python \
     && /opt/xlerobot-python/bin/pip install --no-cache-dir numpy==1.26.4 mujoco==3.13.0 python-fcl==0.7.0.11
 ENV PATH=/opt/xlerobot-python/bin:$PATH

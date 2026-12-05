@@ -1,0 +1,71 @@
+<mujoco model="model">
+  <option timestep="0.002" gravity="0.0 0.0 -9.81" />
+  <compiler angle="radian" />
+  <asset>
+    <mesh file="visual/Whisk006.obj" name="Whisk006_vis" scale="1.0 1.0 1.0" />
+    <mesh file="visual/Prop.obj" name="Whisk006_Prop_vis" scale="1.0 1.0 1.0" />
+    <texture file="visual/T_BC001.png" name="Whisk006_material" type="2d" />
+    <material name="Whisk006_material" rgba="1 1 1 1.0" texture="Whisk006_material" shininess="0.4472135901451111" specular="0.3103448502657381" />
+    <texture file="visual/T_BC001.png" name="Whisk006_Prop_material" type="2d" />
+    <material name="Whisk006_Prop_material" rgba="1 1 1 1.0" texture="Whisk006_Prop_material" shininess="1" specular="2" />
+    <mesh file="collision/collision_mesh_collision_0.obj" name="Whisk006_collision_mesh_0" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_1.obj" name="Whisk006_collision_mesh_1" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_2.obj" name="Whisk006_collision_mesh_2" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_3.obj" name="Whisk006_collision_mesh_3" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_4.obj" name="Whisk006_collision_mesh_4" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_5.obj" name="Whisk006_collision_mesh_5" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_6.obj" name="Whisk006_collision_mesh_6" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_7.obj" name="Whisk006_collision_mesh_7" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_8.obj" name="Whisk006_collision_mesh_8" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_9.obj" name="Whisk006_collision_mesh_9" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_10.obj" name="Whisk006_collision_mesh_10" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_11.obj" name="Whisk006_collision_mesh_11" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_12.obj" name="Whisk006_collision_mesh_12" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_13.obj" name="Whisk006_collision_mesh_13" scale="1.0 1.0 1.0" />
+    <mesh file="collision/collision_mesh_collision_14.obj" name="Whisk006_collision_mesh_14" scale="1.0 1.0 1.0" />
+  </asset>
+  <default>
+    <default class="visual">
+      <geom conaffinity="0" contype="0" group="1" type="mesh" />
+    </default>
+    <default class="collision">
+      <geom group="0" rgba="0.5 0 0 0.5" density="1.0" solref="0.004 1" solimp="0.998 0.998 0.001" />
+    </default>
+    <default class="spawn">
+      <geom group="0" rgba="1 1 1 0.5" contype="0" conaffinity="0" />
+      <site group="0" rgba="1 1 1 0.5" />
+    </default>
+    <default class="region">
+      <geom group="1" conaffinity="0" contype="0" rgba="0 1 0 0" mass="0" />
+    </default>
+  </default>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom mesh="Whisk006_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Whisk006_material" />
+        <body name="Whisk006_Prop">
+          <geom mesh="Whisk006_Prop_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Whisk006_Prop_material" />
+          <inertial pos="-0.0006984021453889476 0.06300046849179902 -0.001859227202355655" quat="0.659902960033114 0.6538089374587476 -0.264759876353377 0.25877435056810266" mass="0.05096946475935077" diaginertia="9.534096313747404e-05 9.303611757646637e-05 1.138818965286113e-05" />
+        </body>
+        <geom class="region" name="reg_bbox" type="box" pos="2.531000000000061e-05 -0.00046523999999999177 -6.391500000000119e-05" size="0.03018458 0.1364549 0.030186615" />
+        <geom mesh="Whisk006_collision_mesh_0" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_1" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_2" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_3" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_4" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_5" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_6" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_7" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_8" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_9" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_10" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_11" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_12" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_13" type="mesh" class="collision" />
+        <geom mesh="Whisk006_collision_mesh_14" type="mesh" class="collision" />
+        <inertial pos="-0.001844594310033934 -0.09796228352204987 -0.0013588525354069176" quat="0.7007500081973663 0.700886609317491 -0.09357224800004946 0.09461300806464415" mass="0.026362364732759352" diaginertia="2.077175554225596e-05 2.0750269153497974e-05 1.1728797230678762e-06" />
+      </body>
+    </body>
+  </worldbody>
+  <actuator />
+</mujoco>

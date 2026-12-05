@@ -1,0 +1,51 @@
+<mujoco model="model">
+  <option timestep="0.002" gravity="0.0 0.0 -9.81"/>
+  <compiler angle="radian"/>
+  <asset>
+    <mesh file="visual/Clear.obj" name="Pitcher004_Clear_vis"/>
+    <mesh file="visual/Prop.obj" name="Pitcher004_Prop_vis"/>
+    <texture file="visual/T_BC001.png" name="Pitcher004_Clear_material" type="2d"/>
+    <material name="Pitcher004_Clear_material" rgba="1 1 1 0.20000000298023224" texture="Pitcher004_Clear_material" shininess="0.5" specular="0.3103448502657381"/>
+    <texture file="visual/T_BC001.png" name="Pitcher004_Prop_material" type="2d"/>
+    <material name="Pitcher004_Prop_material" rgba="1 1 1 1.0" texture="Pitcher004_Prop_material" shininess="0.5" specular="0.3103448502657381"/>
+    <mesh file="collision/collision_mesh_collision_0.obj" name="Pitcher004_collision_mesh_0"/>
+    <mesh file="collision/collision_mesh_collision_1.obj" name="Pitcher004_collision_mesh_1"/>
+    <mesh file="collision/collision_mesh_collision_2.obj" name="Pitcher004_collision_mesh_2"/>
+    <mesh file="collision/collision_mesh_collision_3.obj" name="Pitcher004_collision_mesh_3"/>
+    <mesh file="collision/collision_mesh_collision_4.obj" name="Pitcher004_collision_mesh_4"/>
+    <mesh file="collision/collision_mesh_collision_5.obj" name="Pitcher004_collision_mesh_5"/>
+  </asset>
+  <default>
+    <default class="visual">
+      <geom conaffinity="0" contype="0" group="1" type="mesh"/>
+    </default>
+    <default class="collision">
+      <geom group="0" rgba="0.5 0 0 0.5" density="1.0" solref="0.004 1" solimp="0.998 0.998 0.001"/>
+    </default>
+    <default class="spawn">
+      <geom group="0" rgba="1 1 1 0.5" contype="0" conaffinity="0"/>
+      <site group="0" rgba="1 1 1 0.5"/>
+    </default>
+    <default class="region">
+      <geom group="1" conaffinity="0" contype="0" rgba="0 1 0 0" mass="0"/>
+    </default>
+  </default>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom mesh="Pitcher004_Clear_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Pitcher004_Clear_material"/>
+        <body name="Pitcher004_Prop">
+          <geom mesh="Pitcher004_Prop_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Pitcher004_Prop_material"/>
+        </body>
+        <geom class="region" name="reg_bbox" type="box" pos="0.0 -0.0004992200000000016 5.044999999995192e-06" size="0.06341493 0.08834006999999999 0.122488735"/>
+        <geom mesh="Pitcher004_collision_mesh_0" type="mesh" class="collision"/>
+        <geom mesh="Pitcher004_collision_mesh_1" type="mesh" class="collision"/>
+        <geom mesh="Pitcher004_collision_mesh_2" type="mesh" class="collision"/>
+        <geom mesh="Pitcher004_collision_mesh_3" type="mesh" class="collision"/>
+        <geom mesh="Pitcher004_collision_mesh_4" type="mesh" class="collision"/>
+        <geom mesh="Pitcher004_collision_mesh_5" type="mesh" class="collision"/>
+      </body>
+    </body>
+  </worldbody>
+  <actuator/>
+</mujoco>

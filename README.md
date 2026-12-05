@@ -1,6 +1,6 @@
 # XLeRobot ROS 2
 
-ROS 2 Jazzy control, MuJoCo simulation and RGB-D mapping with wheel odometry for
+ROS 2 Jazzy control, MuJoCo simulation and RGB-D mapping and visual odometry for
 [Victor Wang's XLeRobot](https://github.com/Vector-Wangel/XLeRobot), built on
 [Aditya Kamath's LeKiwi ROS 2](https://github.com/adityakamath/lekiwi_ros2).
 

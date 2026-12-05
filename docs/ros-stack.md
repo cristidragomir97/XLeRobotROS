@@ -30,26 +30,19 @@ Upstream repositories stay as pinned submodules; the integration lives in `src/`
 | `/camera/depth_filtered/image_raw` | Same 320 × 240 depth with robot pixels masked; used for SLAM and obstacle clouds |
 | `/camera/points` | Registered RGB-D point cloud |
 | `/imu/data` | Ideal base IMU orientation, angular velocity and specific force |
-| `/odom` | Measured wheel-velocity odometry from the omni controller |
-| `/base_controller/odom` | Wheel prior when optional `odometry:=rgbd` is selected |
-| `/map` | RTAB-Map depth-built occupancy grid |
+| `/odom` | Fused wheel and visual odometry in the default configuration |
+| `/visual_odometry` | RGB-D visual estimates used by the odometry filter |
+| `/base_controller/odom` | Measured wheel odometry used by the odometry filter |
+| `/mapping/raw_grid` | RTAB-Map occupancy grid from RGB-D and the simulated base-height range scan |
+| `/map` | Display grid with the current footprint masked |
 | `/ground_truth/odom` | MuJoCo pose diagnostic, never the default TF owner |
 | `/clock` | Simulation clock; all ROS consumers use simulation time |
 
-TF ownership is `map -> odom` from RTAB-Map and `odom -> base_footprint` from
-the omni wheel controller, with the robot/sensor tree from `robot_state_publisher`.
-Wheel odometry integrates measured wheel velocities (`open_loop: false`,
-`position_feedback: false`). It does not use commanded velocities or MuJoCo
-base pose. The IMU is published but not fused through an EKF.
-
-RTAB-Map looks up wheel poses at camera timestamps through TF, keeping exact
-synchronization between RGB, depth and camera info without requiring camera
-stamps to match the controller's 50 Hz output. It does not wait for visual
-odometry diagnostics. RGB-D feature processing still runs for mapping and loop
-closure; removing visual odometry does not remove camera rendering.
-
-Optional `odometry:=rgbd` restores the visual estimator and wheel prior for
-comparisons. Visual tracking recovery checks apply only in that mode.
+RTAB-Map publishes `map -> odom`. The odometry filter publishes
+`odom -> base_footprint` and combines changes in visual pose with measured
+wheel velocities. Wheel measurements keep the estimate current through
+short gaps in visual tracking. Set `odometry:=wheel` to use the wheel
+controller directly for `odom -> base_footprint` and `/odom`.
 
 Original arm joint names are `Rotation_L`, `Pitch_L`, `Elbow_L`, `Wrist_Pitch_L`,
 `Wrist_Roll_L`, `Jaw_L`, with `_R` for the other arm. Head joint names are
@@ -99,15 +92,13 @@ ros2 control list_hardware_interfaces
 `/cmd_vel` enters LeKiwi's `twist_switch_node`; its default channel converts to
 `/base_controller/cmd_vel` (`TwistStamped`). Keyboard and Nav2's smoothed output
 retain `/cmd_vel`. The optional switched input is `/cmd_vel_external`, selected
-via `/twist_switch`. By default the wheel
-controller owns `/odom` and `odom -> base_footprint`; RTAB-Map owns
-`map -> odom`. In `odometry:=rgbd`, the wheel prior is `/base_controller/odom`.
-LeKiwi's LiDAR, SLAM Toolbox, camera payload and autonomy launch files are not
-started. Our existing RGB-D mapping and Nav2 configuration stay in use.
+via `/twist_switch`. The simulator only drives forward, reverses and turns,
+including for commands sent directly to the base controller. Nav2 uses
+Regulated Pure Pursuit to turn toward its path before driving.
 
 One Python process owns MuJoCo physics, clock, ideal IMU and diagnostic odometry.
 `SimulatorSystem` exchanges joints through `/run/xlerobot-io/control.bin`, with sequence
-checks and a wall-time command watchdog. A separate read-only RGB-D process
+checks and a monotonic command watchdog. A separate read-only RGB-D process
 renders atomic physics snapshots; it never advances physics. This keeps GPU
 rendering out of the controller feedback loop. The container viewer reads the
 read-only live state stream. MuJoCo is pinned to 3.13.0 to match the selected LeKiwi

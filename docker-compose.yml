@@ -21,7 +21,7 @@ services:
       - upstream:=/opt/xlerobot_ws/upstream/simulation/mujoco
       - world_assets:=/opt/xlerobot-assets/robocasa
       - world:=${XLEROBOT_WORLD:-apartment}
-      - odometry:=${XLEROBOT_ODOMETRY:-wheel}
+      - odometry:=${XLEROBOT_ODOMETRY:-rgbd}
       - mode:=${XLEROBOT_MODE:-mapping}
       - nav:=${XLEROBOT_NAV:-true}
       - camera_rate:=${XLEROBOT_CAMERA_RATE:-15.0}

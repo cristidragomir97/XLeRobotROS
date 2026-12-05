@@ -54,6 +54,9 @@ class ControlExchange:
             self.robot.set_positions(self.names[3:], command[3:])
             rates = self.robot.base_control.limit_wheels(command[:3])
             body = np.linalg.solve(self.robot.base_control.kinematics, rates)
+            # Preserve the three wheel interfaces and measured odometry while
+            # constraining every simulator command to forward motion and yaw.
+            body[1] = 0.
         else:
             body = np.zeros(3)
             if self.was_active:

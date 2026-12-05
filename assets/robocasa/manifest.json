@@ -95,6 +95,153 @@
         0.02256714675,
         0.028289245499999997
       ]
+    },
+    {
+      "id": "Plant024",
+      "category": "plant",
+      "scale": 0.6,
+      "xml": "plant/Plant024/prepared.xml",
+      "archive_sha256": "20ce9dcf6b6a728dc1cfde4ec8782061b28a4e986376779c3737a87a5a5b35dd",
+      "model_sha256": "a33b4ca1dc916c9b4c55459c829f0709f25d0860efd64c6a6e537b02380fc6f5",
+      "bounds_m": [
+        [
+          -0.05769179945236298,
+          -0.0616338033197358,
+          -0.06637260050918438
+        ],
+        [
+          0.05769180062497206,
+          0.061633802212190496,
+          0.06637259812679162
+        ]
+      ],
+      "bbox_half_size": null
+    },
+    {
+      "id": "Pizza001",
+      "category": "pizza",
+      "scale": 1.0,
+      "xml": "pizza/Pizza001/prepared.xml",
+      "archive_sha256": "b46c2d3aff5579da1838b7317c7b729d6d837f0b8a5281b9eee976055750439f",
+      "model_sha256": "0cf2903691908154518d04c25435a43672fc282c14948ff295bba997b849c557",
+      "bounds_m": [
+        [
+          -0.15000000734456834,
+          -0.14997849810430208,
+          -0.010001999910067966
+        ],
+        [
+          0.1500000043588262,
+          0.14997849689080664,
+          0.01000200054041951
+        ]
+      ],
+      "bbox_half_size": null
+    },
+    {
+      "id": "Pitcher004",
+      "category": "pitcher",
+      "scale": 0.8,
+      "xml": "pitcher/Pitcher004/prepared.xml",
+      "archive_sha256": "d1fae8348d6592ce072b6c60c92cd2304562e913712baefdbc30cad0584d68cc",
+      "model_sha256": "c937894cf0fc93b96fb4e3ce74ca3a8847ab23f48a4ced5159a2c8039632b298",
+      "bounds_m": [
+        [
+          -0.04979919913129737,
+          -0.07007359812475893,
+          -0.09692879760659137
+        ],
+        [
+          0.04979920190133272,
+          0.07007360162887746,
+          0.09692880267458276
+        ]
+      ],
+      "bbox_half_size": null
+    },
+    {
+      "id": "Kettle003",
+      "category": "kettle",
+      "scale": 0.85,
+      "xml": "kettle/Kettle003/prepared.xml",
+      "archive_sha256": "34aa1538385a4c82f78c2200bb2a5c38c05d4e508e6b95028d61c39928c5bb20",
+      "model_sha256": "7c7a0f7ee48412ac25120472c3da475c3b82879fbdb08ad11e532bb4fb17feba",
+      "bounds_m": [
+        [
+          -0.07347145441197596,
+          -0.07201965267256324,
+          -3.49026636065064e-09
+        ],
+        [
+          0.1166361482965531,
+          0.07201965093245537,
+          0.16771010828163968
+        ]
+      ],
+      "bbox_half_size": null
+    },
+    {
+      "id": "Whisk006",
+      "category": "whisk",
+      "scale": 1.0,
+      "xml": "whisk/Whisk006/prepared.xml",
+      "archive_sha256": "d2b75ff91f8a367389ba380680b81232738c2d937ed5171477daf1bd515650b6",
+      "model_sha256": "180be140f15cf5afc984c065dd7a88635df409c6868cb20ccc172ded964db42c",
+      "bounds_m": [
+        [
+          -0.02923399885255297,
+          -0.1354344948750655,
+          -0.029234999054565454
+        ],
+        [
+          0.029233998629722868,
+          0.13543449066476304,
+          0.029234999521986455
+        ]
+      ],
+      "bbox_half_size": null
+    },
+    {
+      "id": "DigitalScale007",
+      "category": "digital_scale",
+      "scale": 1.0,
+      "xml": "digital_scale/DigitalScale007/prepared.xml",
+      "archive_sha256": "23678f64b2996a86361f78f69a846928fae2d8695f7d8a04abf6e8ac03c3c7bc",
+      "model_sha256": "b8e6bd8895e87567a121f2b932576d9128d8d3f11d58c2e6d574c45b37d39bcc",
+      "bounds_m": [
+        [
+          -0.06980299695143852,
+          -0.0798669958163157,
+          -0.02358700064697213
+        ],
+        [
+          0.06980300006606174,
+          0.07986700152542345,
+          0.023587000492466113
+        ]
+      ],
+      "bbox_half_size": null
+    },
+    {
+      "id": "Spray005",
+      "category": "spray",
+      "scale": 0.85,
+      "xml": "spray/Spray005/prepared.xml",
+      "archive_sha256": "82c2fc39b3a6e7836d2a44f4e72dae287278c1049e448ed2466ea8201f275517",
+      "model_sha256": "5350caddfbe019e4b5ea5ba7762f3471675982d8f97020027d6faacc0a07ded6",
+      "bounds_m": [
+        [
+          -0.041935174296833765,
+          -0.05632695037785728,
+          -0.12249988240938048
+        ],
+        [
+          0.041935175160088316,
+          0.056326949265843175,
+          0.12249988008058227
+        ]
+      ],
+      "bbox_half_size": null
     }
   ]
 }

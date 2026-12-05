@@ -1,0 +1,64 @@
+<mujoco model="model">
+  <compiler angle="radian" />
+  <asset>
+    <mesh file="visual/Kettle003.obj" name="Kettle003_vis" scale="0.85 0.85 0.85" />
+    <texture file="visual/T_Kettle003_BC001.png" name="Kettle003_material" type="2d" />
+    <material name="Kettle003_material" rgba="1 1 1 1.0" texture="Kettle003_material" shininess="0.141421377658844" specular="0.3103448502657381" />
+    <mesh file="collision/Kettle003_collision_3_0.obj" name="Kettle003_collision_3_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_2_0.obj" name="Kettle003_collision_2_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_0_0.obj" name="Kettle003_collision_0_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_0_1.obj" name="Kettle003_collision_0_1" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_0_2.obj" name="Kettle003_collision_0_2" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_0_3.obj" name="Kettle003_collision_0_3" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_1_0.obj" name="Kettle003_collision_1_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_5_0.obj" name="Kettle003_collision_5_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_4_0.obj" name="Kettle003_collision_4_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_4_1.obj" name="Kettle003_collision_4_1" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_6_0.obj" name="Kettle003_collision_6_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_6_1.obj" name="Kettle003_collision_6_1" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_6_2.obj" name="Kettle003_collision_6_2" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_6_3.obj" name="Kettle003_collision_6_3" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_7_0.obj" name="Kettle003_collision_7_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_10_0.obj" name="Kettle003_collision_10_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_9_0.obj" name="Kettle003_collision_9_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/Kettle003_collision_8_0.obj" name="Kettle003_collision_8_0" scale="0.85 0.85 0.85" />
+  </asset>
+  <default>
+    <default class="visual">
+      <geom conaffinity="0" contype="0" group="1" type="mesh" density="100" />
+    </default>
+    <default class="collision">
+      <geom group="0" rgba="1 1 1 0.25" density="100" solimp="0.95 0.98 0.001" solref="0.004 1" />
+    </default>
+    <default class="region">
+      <geom group="1" conaffinity="0" contype="0" rgba="0 1 0 0" />
+    </default>
+  </default>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom mesh="Kettle003_vis" type="mesh" class="visual" material="Kettle003_material" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_3_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_2_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_0_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_0_1" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_0_2" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_0_3" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_1_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_5_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_4_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_4_1" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_6_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_6_1" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_6_2" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_6_3" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_7_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_10_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_9_0" />
+        <geom class="collision" type="mesh" mesh="Kettle003_collision_8_0" />
+        <geom class="region" name="reg_bbox" type="box" pos="0.0212461325 -7.0975000000035595e-06 0.08379422825" size="0.09550051749999999 0.0729262175 0.08483982175" />
+        <inertial pos="0.01931225857529642 -6.966243371326168e-06 0.08112593977317757" quat="0.5204852375335961 0.4786520338417221 0.4786573074010397 0.52045607891576" mass="5.272540471350423" diaginertia="0.02765236589533964 0.02421888212665019 0.021302667169967687" />
+      </body>
+    </body>
+  </worldbody>
+</mujoco>

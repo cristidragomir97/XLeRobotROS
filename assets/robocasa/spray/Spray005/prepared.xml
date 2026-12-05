@@ -1,0 +1,58 @@
+<mujoco model="model">
+  <option timestep="0.002" gravity="0.0 0.0 -9.81" />
+  <compiler angle="radian" />
+  <asset>
+    <mesh file="visual/Spray005.obj" name="Spray005_vis" scale="0.85 0.85 0.85" />
+    <mesh file="visual/Clear.obj" name="Spray005_Clear_vis" scale="0.85 0.85 0.85" />
+    <mesh file="visual/Prop.obj" name="Spray005_Prop_vis" scale="0.85 0.85 0.85" />
+    <texture file="visual/T_BC001.png" name="Spray005_Clear_material" type="2d" />
+    <material name="Spray005_Clear_material" rgba="1 1 1 0.20000000298023224" texture="Spray005_Clear_material" shininess="0.5" specular="0.3103448502657381" />
+    <texture file="visual/T_BC001.png" name="Spray005_material" type="2d" />
+    <material name="Spray005_material" rgba="1 1 1 1.0" texture="Spray005_material" shininess="0.5" specular="0.3103448502657381" />
+    <texture file="visual/T_BC001.png" name="Spray005_Prop_material" type="2d" />
+    <material name="Spray005_Prop_material" rgba="1 1 1 0.9030928015708923" texture="Spray005_Prop_material" shininess="0.5" specular="0.3103448502657381" />
+    <mesh file="collision/collision_mesh_collision_0.obj" name="Spray005_collision_mesh_0" scale="0.85 0.85 0.85" />
+    <mesh file="collision/collision_mesh_collision_1.obj" name="Spray005_collision_mesh_1" scale="0.85 0.85 0.85" />
+    <mesh file="collision/collision_mesh_collision_2.obj" name="Spray005_collision_mesh_2" scale="0.85 0.85 0.85" />
+    <mesh file="collision/collision_mesh_collision_3.obj" name="Spray005_collision_mesh_3" scale="0.85 0.85 0.85" />
+    <mesh file="collision/collision_mesh_collision_4.obj" name="Spray005_collision_mesh_4" scale="0.85 0.85 0.85" />
+  </asset>
+  <default>
+    <default class="visual">
+      <geom conaffinity="0" contype="0" group="1" type="mesh" />
+    </default>
+    <default class="collision">
+      <geom group="0" rgba="0.5 0 0 0.5" density="1.0" solref="0.004 1" solimp="0.998 0.998 0.001" />
+    </default>
+    <default class="spawn">
+      <geom group="0" rgba="1 1 1 0.5" contype="0" conaffinity="0" />
+      <site group="0" rgba="1 1 1 0.5" />
+    </default>
+    <default class="region">
+      <geom group="1" conaffinity="0" contype="0" rgba="0 1 0 0" mass="0" />
+    </default>
+  </default>
+  <worldbody>
+    <body>
+      <body name="object">
+        <geom mesh="Spray005_Clear_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Spray005_Clear_material" />
+        <body name="Spray005">
+          <geom mesh="Spray005_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Spray005_material" />
+          <inertial pos="0.0008096886931186396 0.0011075489516477913 0.059975234736058224" quat="0.9970292034437513 -0.07364180588688883 -0.020547879263069085 -0.009350752046048622" mass="0.142981811853075" diaginertia="0.00047082054497388947 0.00042175052644308637 5.6343366510226295e-05" />
+        </body>
+        <body name="Spray005_Prop">
+          <geom mesh="Spray005_Prop_vis" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" friction="0.95 0.3 0.1" class="visual" material="Spray005_Prop_material" />
+          <inertial pos="4.1776133801277506e-05 -0.01428798816638517 -0.06880143185667088" quat="0.9998022039174759 0.0009224729758893556 0.0015784201932993232 0.019804309507283083" mass="0.419595009926847" diaginertia="0.0004936422399551146 0.0004928967669016159 0.0002803486255900394" />
+        </body>
+        <geom class="region" name="reg_bbox" type="box" pos="-9.137499999997342e-07 -1.8147499999996915e-05 -0.00018450949999999978" size="0.043083350750000006 0.057449307000000005 0.123646236" />
+        <geom mesh="Spray005_collision_mesh_0" type="mesh" class="collision" />
+        <geom mesh="Spray005_collision_mesh_1" type="mesh" class="collision" />
+        <geom mesh="Spray005_collision_mesh_2" type="mesh" class="collision" />
+        <geom mesh="Spray005_collision_mesh_3" type="mesh" class="collision" />
+        <geom mesh="Spray005_collision_mesh_4" type="mesh" class="collision" />
+        <inertial pos="1.4969265932932363e-05 -0.014265162413526378 -0.055139698830670936" quat="0.9999998914230182 -0.00012702839398324203 9.112715580513307e-05 0.0004389915494716817" mass="1.167014280841838" diaginertia="0.002390083136001831 0.0023878694362813556 0.0007811160818000769" />
+      </body>
+    </body>
+  </worldbody>
+  <actuator />
+</mujoco>

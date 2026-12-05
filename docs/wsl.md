@@ -48,9 +48,8 @@ When a saved map is no longer needed, stop that Compose configuration with
 `docker compose -f docker-compose.yml -f docker-compose.maps.yml down -v` to
 remove its named map volume.
 
-By default, measured wheel feedback owns `/odom` and
-`odom -> base_footprint`; RTAB-Map owns `map -> odom`. Ground-truth odometry is
-only diagnostic. See the [ROS interface](ros-stack.md).
+By default, the odometry filter combines RGB-D visual odometry with wheel
+feedback. RTAB-Map publishes `map -> odom`. See the [ROS interface](ros-stack.md).
 
 ## Graphics
 

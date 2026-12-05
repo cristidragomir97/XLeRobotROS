@@ -5,6 +5,7 @@ Run with /opt/xlerobot-python/bin/python in the container. MuJoCo computes
 inertials before the robot scene disables automatic geometry-derived mass.
 Source models remain unchanged. Prepared XML keeps relative mesh/texture paths.
 """
+import argparse
 from pathlib import Path
 import copy,json,hashlib,urllib.request,zipfile
 import xml.etree.ElementTree as ET
@@ -13,11 +14,36 @@ import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 ASSETS=ROOT/'assets/robocasa'
 DATASET='nvidia/PhysicalAI-Robotics-Manipulation-Objects-Kitchen-MJCF'
-SELECTION=[('fixtures_lightwheel','fridges','Refrigerator040',1.),('fixtures_lightwheel','stoves','Stove066',1.),('objects_lightwheel','glass_cup','GlassCup008',.45),('objects_lightwheel','honey_bottle','HoneyBottle002',.45)]
-existing=ASSETS/'manifest.json'
-revision=json.loads(existing.read_text())['revision'] if existing.exists() else json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/'+DATASET))['sha']
-manifest={'dataset':DATASET,'revision':revision,'license':'CC-BY-4.0','source_url':'https://huggingface.co/datasets/'+DATASET,'assets':[]}
+SELECTION = [
+    ('fixtures_lightwheel', 'fridges', 'Refrigerator040', 1.),
+    ('fixtures_lightwheel', 'stoves', 'Stove066', 1.),
+    ('objects_lightwheel', 'glass_cup', 'GlassCup008', .45),
+    ('objects_lightwheel', 'honey_bottle', 'HoneyBottle002', .45),
+    ('objects_lightwheel', 'plant', 'Plant024', .60),
+    ('objects_lightwheel', 'pizza', 'Pizza001', 1.),
+    ('objects_lightwheel', 'pitcher', 'Pitcher004', .80),
+    ('objects_lightwheel', 'kettle', 'Kettle003', .85),
+    ('objects_lightwheel', 'whisk', 'Whisk006', 1.),
+    ('objects_lightwheel', 'digital_scale', 'DigitalScale007', 1.),
+    ('objects_lightwheel', 'spray', 'Spray005', .85),
+]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('categories', nargs='*', metavar='CATEGORY')
+args = parser.parse_args()
+unknown = set(args.categories) - {category for _, category, _, _ in SELECTION}
+if unknown:
+    parser.error(f"Unknown categories: {', '.join(sorted(unknown))}")
+manifest_path = ASSETS / 'manifest.json'
+previous = json.loads(manifest_path.read_text()) if manifest_path.exists() else {}
+revision = previous.get('revision') or json.load(urllib.request.urlopen('https://huggingface.co/api/datasets/'+DATASET))['sha']
+manifest = {'dataset': DATASET, 'revision': revision, 'license': 'CC-BY-4.0',
+            'source_url': 'https://huggingface.co/datasets/'+DATASET, 'assets': []}
+retained = {record['id']: record for record in previous.get('assets', [])}
 for section,category,item,scale in SELECTION:
+ if args.categories and category not in args.categories:
+  if item in retained:
+   manifest['assets'].append(retained[item])
+  continue
  folder=ASSETS/category/item;archive=ASSETS/'.downloads'/(category+'.zip');archive.parent.mkdir(parents=True,exist_ok=True)
  url=f'https://huggingface.co/datasets/{DATASET}/resolve/{revision}/{section}/{category}.zip'
  if not archive.exists():urllib.request.urlretrieve(url,archive)
@@ -55,4 +81,4 @@ for section,category,item,scale in SELECTION:
  vertices=np.concatenate(bounds);bbox_min=vertices.min(axis=0);bbox_max=vertices.max(axis=0)
  manifest['assets'].append({'id':item,'category':category,'scale':scale,'xml':str(prepared.relative_to(ASSETS)), 'archive_sha256':hashlib.sha256(archive.read_bytes()).hexdigest(),'model_sha256':hashlib.sha256(source.read_bytes()).hexdigest(), 'bounds_m':[bbox_min.tolist(),bbox_max.tolist()], 'bbox_half_size':list(map(float,bbox.get('size').split())) if bbox is not None else None})
  print('Prepared',item,'scale',scale,flush=True)
-(ASSETS/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+manifest_path.write_text(json.dumps(manifest,indent=2)+'\n')
