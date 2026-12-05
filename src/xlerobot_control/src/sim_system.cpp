@@ -27,8 +27,8 @@ struct Shared {
   double position[CAPACITY], velocity[CAPACITY], command[CAPACITY];
 };
 static_assert(sizeof(Shared) == 1592);
-static double wall_time() {
-  return std::chrono::duration<double>(std::chrono::system_clock::now().time_since_epoch()).count();
+static double monotonic_time() {
+  return std::chrono::duration<double>(std::chrono::steady_clock::now().time_since_epoch()).count();
 }
 class SimulatorSystem : public hardware_interface::SystemInterface {
 public:
@@ -49,8 +49,8 @@ public:
   }
   hardware_interface::CallbackReturn on_configure(const rclcpp_lifecycle::State &) override {
     close_shared();
-    const auto deadline = wall_time() + 15.;
-    while (wall_time() < deadline) {
+    const auto deadline = monotonic_time() + 15.;
+    while (monotonic_time() < deadline) {
       fd_ = open(path_.c_str(), O_RDWR);
       struct stat status {};
       if (fd_ >= 0 && fstat(fd_, &status) == 0 && status.st_size == sizeof(Shared)) {
@@ -113,8 +113,8 @@ public:
       if (sequence != __atomic_load_n(&shared_->state_sequence, __ATOMIC_ACQUIRE)) continue;
       // Timestamp is part of the sequence-protected snapshot too: Python's
       // struct writer can otherwise expose a transient partially copied double.
-      if (wall_time() - timestamp > 5.) {
-        RCLCPP_ERROR(rclcpp::get_logger("xlerobot_control"), "Physics state stale for %.3f seconds", wall_time() - timestamp);
+      if (monotonic_time() - timestamp > 5.) {
+        RCLCPP_ERROR(rclcpp::get_logger("xlerobot_control"), "Physics state stale for %.3f seconds", monotonic_time() - timestamp);
         return hardware_interface::return_type::ERROR;
       }
       for (size_t i = 0; i < info_.joints.size(); ++i) {
@@ -136,7 +136,7 @@ public:
     for (size_t i = 0; i < info_.joints.size(); ++i) bounded[i] = std::max(minimum_[i], std::min(maximum_[i], bounded[i]));
     __atomic_fetch_add(&shared_->command_sequence, uint64_t(1), __ATOMIC_ACQ_REL);
     std::memcpy(shared_->command, bounded.data(), sizeof(shared_->command));
-    shared_->command_time = wall_time();
+    shared_->command_time = monotonic_time();
     __atomic_fetch_add(&shared_->command_sequence, uint64_t(1), __ATOMIC_RELEASE);
     return hardware_interface::return_type::OK;
   }

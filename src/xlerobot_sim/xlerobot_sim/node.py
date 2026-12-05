@@ -82,8 +82,8 @@ class Simulator(Node):
     def publish_state(self):
         model, data = self.robot.model, self.robot.data
         now = stamp(data.time)
-        self.clock_pub.publish(Clock(clock=now))
         self.exchange.update()
+        self.clock_pub.publish(Clock(clock=now))
         p, yaw = self.robot.pose()
         lin, ang = self.robot.twist()
         odom = Odometry()

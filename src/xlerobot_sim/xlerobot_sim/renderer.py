@@ -11,6 +11,7 @@ import numpy as np
 from .model import Robot
 from .camera_rendering import CameraRenderer
 
+from .mapping_scan import PlanarScan
 
 def wait_for(path, name, timeout=30.):
     deadline = time.monotonic() + timeout
@@ -22,12 +23,13 @@ def wait_for(path, name, timeout=30.):
 
 class Renderer:
     def __init__(self, runtime, rate=15., width=640, height=480, *,
-                 depth_width=None, depth_height=None, io_runtime=None):
+                 depth_width=None, depth_height=None, io_runtime=None, mapping_scan=False):
         self.runtime = Path(runtime)
         self.io_runtime = Path(io_runtime) if io_runtime is not None else self.runtime
         wait_for(self.runtime / 'scene.mjb', 'runtime/scene.mjb')
         wait_for(self.io_runtime / 'physics.npz', 'physics.npz')
         self.robot = Robot(self.runtime / 'scene.mjb')
+        self.scan = PlanarScan(self.robot) if mapping_scan else None
         self.fast = os.environ.get('XLEROBOT_RENDER_QUALITY', 'fast') == 'fast'
         if self.fast:
             self.robot.model.vis.quality.offsamples = 0

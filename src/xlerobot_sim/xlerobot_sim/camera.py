@@ -6,9 +6,10 @@ import cv2
 import rclpy
 from builtin_interfaces.msg import Time
 from rclpy.node import Node
-from sensor_msgs.msg import CameraInfo, CompressedImage, Image
+from sensor_msgs.msg import CameraInfo, CompressedImage, Image, LaserScan
 
 from .renderer import Renderer
+from .mapping_scan import SCAN_ANGLES, SCAN_FRAME, SCAN_RANGE, SCAN_TOPIC
 from .camera_streams import encode_rgb_jpeg
 
 
@@ -28,6 +29,7 @@ class CameraPublisher(Node):
         self.declare_parameter('depth_height', 240)
         self.declare_parameter('rate', 15.0)
         self.declare_parameter('jpeg_quality', 75)
+        self.declare_parameter('mapping_scan', False)
         self.jpeg_quality = int(self.get_parameter('jpeg_quality').value)
         if not 1 <= self.jpeg_quality <= 100:
             raise ValueError('jpeg_quality must be between 1 and 100')
@@ -43,12 +45,16 @@ class CameraPublisher(Node):
             CompressedImage, '/camera/color/image_raw/compressed', 1)
         self.depth_pub = self.create_publisher(Image, '/camera/aligned_depth_to_color/image_raw', 1)
         self.filtered_pub = self.create_publisher(Image, '/camera/depth_filtered/image_raw', 1)
+        self.scan_pub = None
+        mapping_scan = self.get_parameter('mapping_scan').value
+        if mapping_scan:
+            self.scan_pub = self.create_publisher(LaserScan, SCAN_TOPIC, 1)
         self.info_pub = self.create_publisher(CameraInfo, '/camera/color/camera_info', 1)
         self.mapping_info_pub = self.create_publisher(CameraInfo, '/camera/mapping/camera_info', 1)
         rate = float(self.get_parameter('rate').value)
         self.sensor = Renderer(self.runtime, rate=rate, width=self.width, height=self.height,
                                depth_width=self.depth_width, depth_height=self.depth_height,
-                               io_runtime=self.io_runtime)
+                               io_runtime=self.io_runtime, mapping_scan=mapping_scan)
         self.get_logger().info('RGB-D rendering and ROS publication run in the container.')
         self.create_timer(1. / rate, self.publish_frames)
 
@@ -82,6 +88,14 @@ class CameraPublisher(Node):
             self.rgb_compressed_pub.publish(preview)
         self.info_pub.publish(self.camera_info(header, self.width, self.height))
         self.mapping_info_pub.publish(self.camera_info(header, self.depth_width, self.depth_height))
+        if self.scan_pub is not None and self.scan_pub.get_subscription_count():
+            scan = LaserScan()
+            scan.header.stamp, scan.header.frame_id = header, SCAN_FRAME
+            scan.angle_min, scan.angle_max = SCAN_ANGLES[0], SCAN_ANGLES[-1]
+            scan.angle_increment = SCAN_ANGLES[1] - SCAN_ANGLES[0]
+            scan.range_min, scan.range_max = .01, SCAN_RANGE
+            scan.ranges = self.sensor.scan.ranges().tolist()
+            self.scan_pub.publish(scan)
 
     @staticmethod
     def camera_info(header, width, height):

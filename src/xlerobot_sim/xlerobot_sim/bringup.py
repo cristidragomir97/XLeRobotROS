@@ -13,6 +13,7 @@ import yaml
 from xlerobot_sim.world import default_assets
 from xlerobot_sim.control_setup import controller_file, control_description
 from xlerobot_sim.joints import description_path
+from xlerobot_sim.mapping_scan import SCAN_FRAME, SCAN_HEIGHT, SCAN_TOPIC
 
 
 def setup(context):
@@ -32,10 +33,12 @@ def setup(context):
         if io_runtime != runtime:
             (runtime / filename).unlink(missing_ok=True)  # remove pre-tmpfs artifacts
     mode, odometry, slam = value('mode'), value('odometry'), value('slam')
-    publish_mapping_grid = mode != 'none' and slam in ('rtabmap', 'toolbox')
-    # Keep wheel and visual odometry sessions in separate map databases.
+    mapping_scan = mode != 'none' and slam == 'rtabmap'
+    publish_mapping_grid = mapping_scan or (mode != 'none' and slam == 'toolbox')
+    # Start with grids from the new sensor configuration. Older depth-only
+    # databases can still be selected explicitly for localization.
     suffix = '_wheel' if odometry == 'wheel' else ''
-    database = value('database') or str(Path(value('map_dir')) / f"{value('world')}{suffix}.db")
+    database = value('database') or str(Path(value('map_dir')) / f"{value('world')}{suffix}_scan.db")
     if mode not in ('mapping', 'localization', 'none'):
         raise ValueError('mode must be mapping, localization, or none')
     if odometry not in ('wheel', 'rgbd', 'ground_truth'):
@@ -80,6 +83,7 @@ def setup(context):
                   parameters=[{'runtime': value('runtime'), 'io_runtime': value('io_runtime'), 'use_sim_time': True,
                                'width': 640, 'height': 480,
                                'depth_width': 320, 'depth_height': 240,
+                               'mapping_scan': mapping_scan,
                                'rate': float(value('camera_rate'))}])
     actions += [TimerAction(period=2., actions=[camera]),
         RegisterEventHandler(OnProcessExit(target_action=camera,
@@ -120,15 +124,19 @@ def setup(context):
         actions.append(Node(package='rtabmap_odom', executable='rgbd_odometry',
                             name='rgbd_odometry', parameters=[rgbd_params],
                             remappings=camera_remaps, output='screen'))
-    if mode != 'none' and slam == 'rtabmap':
+    if mapping_scan:
+        actions.append(Node(package='tf2_ros', executable='static_transform_publisher',
+                            arguments=['--z', str(SCAN_HEIGHT), '--frame-id', 'base_footprint',
+                                       '--child-frame-id', SCAN_FRAME]))
         params = {'use_sim_time': True, 'frame_id': 'base_footprint',
-                  'map_frame_id': 'map', 'subscribe_depth': True,
+                  'map_frame_id': 'map', 'subscribe_depth': True, 'subscribe_scan': True,
                   'subscribe_odom_info': odometry == 'rgbd', 'approx_sync': False,
                   # Camera planes are synchronized; wheel pose is interpolated from TF.
                   'odom_frame_id': 'odom' if odometry == 'wheel' else '',
                   'qos': 2, 'qos_odom': 2, 'qos_imu': 2,
                   'database_path': database,
-                  'Reg/Force3DoF': 'true', 'Grid/Sensor': '1',
+                  'Reg/Force3DoF': 'true', 'Grid/Sensor': '2',
+                  'Grid/RayTracing': 'true', 'Grid/Scan2dUnknownSpaceFilled': 'true',
                   'Grid/3D': 'false', 'Grid/RangeMax': '8.0',
                   'Grid/CellSize': '0.05', 'Grid/MaxGroundHeight': '0.1',
                   'Grid/MaxObstacleHeight': '2.0',
@@ -137,7 +145,7 @@ def setup(context):
                   'Mem/DepthCompressionFormat': '.png',
                   'Mem/IncrementalMemory': 'false' if mode == 'localization' else 'true',
                   'Mem/InitWMWithAllNodes': 'true' if mode == 'localization' else 'false'}
-        grid_remaps = [('map', '/mapping/raw_grid'), ('grid_map', '/mapping/raw_grid')]
+        grid_remaps = [('scan', SCAN_TOPIC), ('map', '/mapping/raw_grid'), ('grid_map', '/mapping/raw_grid')]
         actions.append(Node(package='rtabmap_slam', executable='rtabmap', name='rtabmap',
                             parameters=[params], remappings=camera_remaps + grid_remaps,
                             output='screen'))
