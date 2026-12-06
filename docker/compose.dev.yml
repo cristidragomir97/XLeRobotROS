@@ -3,12 +3,12 @@ services:
   robot:
     image: xlerobot:jazzy
     build:
-      context: .
+      context: ..
       dockerfile: docker/Dockerfile
       args:
         ROS_RENDERING_IMAGE: ${XLEROBOT_RENDERING_IMAGE:-ros:jazzy-ros-base}
     volumes:
-      - .:/workspace/xlerobot
+      - ..:/workspace/xlerobot
       - xlerobot-build:/workspace/xlerobot/build
       - xlerobot-install:/workspace/xlerobot/install
       - xlerobot-log:/workspace/xlerobot/log

@@ -4,7 +4,7 @@ services:
     devices: !override
       - /dev/dri:/dev/dri
     volumes: !override
-      - ./.runtime/lean:/run/xlerobot
+      - ../.runtime/lean:/run/xlerobot
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
     environment:
       DISPLAY: ${DISPLAY}

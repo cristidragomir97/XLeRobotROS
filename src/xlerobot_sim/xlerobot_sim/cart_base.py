@@ -22,7 +22,7 @@ def inertia_values(matrix):
                               matrix[0,1],matrix[0,2],matrix[1,2]]))
 
 
-def add_cart_contacts(robot):
+def add_cart(robot, *, passive_casters):
     config=cart_configuration()
     chassis=robot.find(".//body[@name='chassis']")
     assets=robot.find('asset')
@@ -38,15 +38,7 @@ def add_cart_contacts(robot):
     for index,caster in enumerate(config['casters']):
         pivot=np.array(caster['pivot']);offset=np.array(caster['wheel_offset'])
         fork=ET.SubElement(chassis,'body',name=f'cart_caster_{index}_fork',pos=' '.join(map(str,pivot)))
-        # Small passive vertical compliance represents caster tyre/mount flex,
-        # allowing all seven wheels to share support without lifting the drive.
-        ET.SubElement(fork,'joint',name=f'cart_caster_{index}_compliance',type='slide',axis='0 0 1',
-                      limited='true',range='-0.002 0.002',stiffness='15000',damping='30',springref='0')
-        ET.SubElement(fork,'joint',name=f'cart_caster_{index}_swivel',type='hinge',axis='0 0 1',
-                      limited='false',damping='0.00002',armature='0.000001')
         wheel=ET.SubElement(fork,'body',name=f'cart_caster_{index}_wheel',pos=' '.join(map(str,offset)))
-        ET.SubElement(wheel,'joint',name=f'cart_caster_{index}_spin',type='hinge',axis='1 0 0',
-                      limited='false',damping='0.00002',armature='0.000001')
         radius,width=caster['radius'],2*caster['half_width']
         for kind,body,body_mass,position,diagonal,color in [
             ('fork',fork,.1,pivot,.1/12*(np.sum(np.square(caster['fork_size']))-np.square(caster['fork_size'])),'0.6 0.6 0.6 1'),
@@ -55,13 +47,25 @@ def add_cart_contacts(robot):
             ET.SubElement(assets,'mesh',name=mesh,file=str(meshdir/f'caster_{index}_{kind}.stl'))
             ET.SubElement(body,'geom',name=mesh+'_visual',type='mesh',mesh=mesh,
                           group='2',rgba=color,contype='0',conaffinity='0',mass='0')
-            ET.SubElement(body,'inertial',pos='0 0 0',mass=str(body_mass),diaginertia=' '.join(map(str,diagonal)))
-            mass-=body_mass;moment-=body_mass*position
-            inertia-=np.diag(diagonal)+body_mass*parallel(position)
+            if passive_casters:
+                ET.SubElement(body,'inertial',pos='0 0 0',mass=str(body_mass),diaginertia=' '.join(map(str,diagonal)))
+                mass-=body_mass;moment-=body_mass*position
+                inertia-=np.diag(diagonal)+body_mass*parallel(position)
+        if not passive_casters:
+            continue
+        # Small passive vertical compliance lets all seven wheels share support.
+        ET.SubElement(fork,'joint',name=f'cart_caster_{index}_compliance',type='slide',axis='0 0 1',
+                      limited='true',range='-0.002 0.002',stiffness='15000',damping='30',springref='0')
+        ET.SubElement(fork,'joint',name=f'cart_caster_{index}_swivel',type='hinge',axis='0 0 1',
+                      limited='false',damping='0.00002',armature='0.000001')
+        ET.SubElement(wheel,'joint',name=f'cart_caster_{index}_spin',type='hinge',axis='1 0 0',
+                      limited='false',damping='0.00002',armature='0.000001')
         ET.SubElement(wheel,'geom',name=f'cart_caster_{index}_contact',type='cylinder',
                       size=f'{radius} {width/2}',quat='0.7071067811865476 0 0.7071067811865476 0',
                       group='3',rgba='0 0 0 0',contype='2',conaffinity='1',
                       friction='1 0.001 0.00001',mass='0')
+    if not passive_casters:
+        return
     center=moment/mass
     inertia-=mass*parallel(center)
     if np.linalg.eigvalsh(inertia).min()<=0:

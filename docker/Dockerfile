@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-joy-teleop \
     && rm -rf /var/lib/apt/lists/*
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    ros-jazzy-robot-localization \
+    ros-jazzy-robot-localization ros-jazzy-slam-toolbox ros-jazzy-pointcloud-to-laserscan \
     && rm -rf /var/lib/apt/lists/*
 RUN python3 -m venv --system-site-packages /opt/xlerobot-python \
     && /opt/xlerobot-python/bin/pip install --no-cache-dir numpy==1.26.4 mujoco==3.13.0 python-fcl==0.7.0.11
@@ -35,12 +35,12 @@ COPY src/xlerobot_control /opt/xlerobot_ws/src/xlerobot_control
 COPY src/xlerobot_description /opt/xlerobot_ws/src/xlerobot_description
 COPY src/xlerobot_sim /opt/xlerobot_ws/src/xlerobot_sim
 COPY tools/xlerobot_viewer /opt/xlerobot-viewer/xlerobot_viewer
-COPY upstream/simulation/mujoco /opt/xlerobot_ws/upstream/simulation/mujoco
-COPY upstream/simulation/Maniskill/assets/xlerobot /opt/xlerobot_ws/upstream/simulation/Maniskill/assets/xlerobot
+COPY dependencies/xlerobot/simulation/mujoco /opt/xlerobot_ws/dependencies/xlerobot/simulation/mujoco
+COPY dependencies/xlerobot/simulation/Maniskill/assets/xlerobot /opt/xlerobot_ws/dependencies/xlerobot/simulation/Maniskill/assets/xlerobot
 COPY assets/robocasa /opt/xlerobot-assets/robocasa
 COPY LICENSE NOTICE docs/credits.md /usr/share/doc/xlerobot/
 COPY tools/xlerobot_viewer/PROVENANCE.md /usr/share/doc/xlerobot/viewer/PROVENANCE.md
-COPY upstream/LICENSE /usr/share/doc/xlerobot/upstream/LICENSE
+COPY dependencies/xlerobot/LICENSE /usr/share/doc/xlerobot/upstream/LICENSE
 COPY dependencies/lekiwi_ros2/LICENSE /usr/share/doc/xlerobot/lekiwi_ros2/LICENSE
 ENV XLEROBOT_WORLD_ASSETS=/opt/xlerobot-assets/robocasa
 RUN source /opt/ros/jazzy/setup.bash && cd /opt/xlerobot_ws \

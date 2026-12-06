@@ -11,6 +11,7 @@ import yaml
 from lekiwi_mujoco.simulation import RobotControl, WHEELS
 
 from .joints import CONTROL_JOINTS, HEAD_JOINTS
+from .planar_base import PlanarDrive
 CAMERA_POS = (0.055, 0.02, 0.0225)  # upstream ManiSkill head camera + RGB offset
 IMU_POS = (0.0, 0.0, -0.015)  # provisional cube beneath printed lower plate
 IMU_SIZE = 0.02
@@ -30,10 +31,14 @@ def base_configuration():
     return config
 
 
-def prepare_scene(upstream, destination, world='room', world_assets=None):
+def prepare_scene(upstream, destination, world='room', world_assets=None, drive_model='planar'):
     """Copy XML into runtime storage, reference pinned assets, add owned sensors/world."""
     from .visuals import add_full_visuals
+    from .base_geometry import prepare_base_geometry
     from .contact_base import add_contact_base
+    from .planar_base import add_planar_base
+    if drive_model not in ('planar', 'contact'):
+        raise ValueError(f'Unknown drive model: {drive_model}')
     if world not in ('room', 'empty', 'robocasa_home', 'apartment'):
         raise ValueError(f'Unknown world: {world}')
     upstream, destination = Path(upstream), Path(destination)
@@ -62,7 +67,12 @@ def prepare_scene(upstream, destination, world='room', world_assets=None):
     ET.SubElement(sensors, 'gyro', name='imu_gyro', site='imu_site')
     ET.SubElement(sensors, 'framequat', name='imu_orientation', objtype='site', objname='imu_site')
     actuators = robot.find('actuator')
-    add_contact_base(robot, base_configuration())
+    config = base_configuration()
+    prepare_base_geometry(robot, config, passive_casters=drive_model == 'contact')
+    if drive_model == 'planar':
+        add_planar_base(robot, config)
+    else:
+        add_contact_base(robot, config)
     for name in HEAD_JOINTS:
         joint = robot.find(f".//joint[@name='{name}']")
         joint.attrib.pop('actuatorfrcrange', None)
@@ -173,6 +183,8 @@ class Robot:
                           if self.model.joint(i).name in commanded]
         self.r0 = self.data.xmat[self.base].reshape(3, 3).copy()
         self.p0 = self.data.xpos[self.base].copy()
+        # The chassis origin is above base_footprint in the canonical URDF.
+        self.footprint_offset = np.array([0., 0., -self.p0[2]])
         self.positions = {}
         for i in range(self.model.nu):
             if self.model.actuator_biastype[i] == mujoco.mjtBias.mjBIAS_AFFINE and self.model.actuator_biasprm[i, 1] != 0:
@@ -195,13 +207,14 @@ class Robot:
                     return np.array([base_config['wheel_velocity_max']])
                 raise ValueError(name)
         self.base_control = RobotControl(self.model, WheelBindings())
+        self.planar_drive = PlanarDrive.from_model(self.model)
         self.jp = np.zeros((3, self.model.nv))
         self.jr = np.zeros((3, self.model.nv))
 
     def pose(self):
         r = self.r0.T @ self.data.xmat[self.base].reshape(3, 3)
         p = self.r0.T @ (self.data.xpos[self.base] - self.p0)
-        p += np.array([0., 0., self.p0[2]]) - r @ np.array([0., 0., self.p0[2]])
+        p += r @ self.footprint_offset - self.footprint_offset
         return p, math.atan2(r[1, 0], r[0, 0])
 
     def orientation(self):
@@ -216,12 +229,8 @@ class Robot:
         angular = r.T @ (self.jr @ self.data.qvel)
         linear = r.T @ (self.jp @ self.data.qvel)
         # Express twist at the same rigid reference point as pose()/base_footprint.
-        linear += np.cross(angular, [0., 0., -self.p0[2]])
+        linear += np.cross(angular, self.footprint_offset)
         return linear, angular
-
-    def drive(self, command):
-        wheel_vel = self.base_control.wheel_speeds(command)
-        self.data.ctrl[self.base_control.wheels] = wheel_vel
 
     def set_positions(self, names, positions):
         values = np.asarray(positions, dtype=float)
@@ -240,7 +249,13 @@ class Robot:
             self.data.ctrl[self.positions[name][0]] = value
 
     def step(self, command, count=1):
-        for _ in range(count):
-            self.drive(command)
-            mujoco.mj_step(self.model, self.data)
+        wheel_vel = self.base_control.wheel_speeds(command)
+        if self.planar_drive is None:
+            self.data.ctrl[self.base_control.wheels] = wheel_vel
+            mujoco.mj_step(self.model, self.data, nstep=count)
+        else:
+            body = np.linalg.solve(self.base_control.kinematics, wheel_vel)
+            for _ in range(count):
+                self.planar_drive.apply(self.data, body, self.base_control)
+                mujoco.mj_step(self.model, self.data)
         mujoco.mj_forward(self.model, self.data)

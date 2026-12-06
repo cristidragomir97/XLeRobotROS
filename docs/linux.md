@@ -17,10 +17,10 @@ From the repository root, start the robot stack and its window together. The
 local image builds automatically when missing:
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.linux.yml up
+docker compose -f docker/compose.yml -f docker/compose.linux.yml up
 ```
 
-Stop it with `docker compose -f docker-compose.yml -f docker-compose.linux.yml down`.
+Stop it with `docker compose -f docker/compose.yml -f docker/compose.linux.yml down`.
 The default map database is removed with the container. If you granted X11
 access with the command above, revoke it when finished with
 `xhost -si:localuser:root`.

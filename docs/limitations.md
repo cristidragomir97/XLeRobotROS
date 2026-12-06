@@ -17,7 +17,11 @@
   Compose override but has not been tested on a Linux desktop. Native Windows
   WSLC is unvalidated. Apple Silicon/lighter needs the separate Mac pass in
   the handover before it enters the public quickstart.
+- Planar drive supports motion, stops, obstacle contacts and object interaction
+  for application testing. It constrains chassis height, pitch and roll, and
+  omits traction loss, wheel slip, roller contact dynamics, tipping, uneven
+  terrain traversal and physical braking dynamics. Use contact mode to examine
+  simulated drivetrain behavior. Application-level measured stops do not
+  establish real-world braking performance or certify physical safety.
 - Physical STS hardware is not configured or calibrated by the simulation
   setup.
-- The Ringfour pairing, Camera Bot and Nav2-through-App flow still need
-  local-image integration and end-to-end verification.

@@ -1,0 +1,5 @@
+# Idealized simulation actuator parameters. These are not drivetrain ratings.
+linear_gain: 200.0     # N per (m/s) on each slide
+linear_force: 100.0   # N per slide
+yaw_gain: 40.0        # Nm per (rad/s)
+yaw_torque: 20.0      # Nm

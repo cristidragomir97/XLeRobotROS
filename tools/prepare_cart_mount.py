@@ -15,7 +15,7 @@ import yaml
 from scipy.spatial.transform import Rotation
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / 'upstream/simulation/Maniskill/assets/xlerobot'
+SOURCE = ROOT / 'dependencies/xlerobot/simulation/Maniskill/assets/xlerobot'
 OUT = ROOT / 'src/xlerobot_description/cart_meshes'
 OUT.mkdir(exist_ok=True)
 DTYPE = np.dtype([('normal','<f4',3),('vertices','<f4',(3,3)),('attribute','<u2')])
@@ -50,7 +50,7 @@ for visual in cart.findall('visual'):
     rotation = Rotation.from_euler('xyz',np.fromstring(origin.get('rpy'),sep=' ')).as_matrix()
     triangles[Path(mesh.get('filename')).stem] = vertices@rotation.T + np.fromstring(origin.get('xyz'),sep=' ')
 minimum = triangles['raskogwheel2'][:,:,2].min()
-model = mujoco.MjModel.from_xml_path(str(ROOT/'upstream/simulation/mujoco/scene.xml'))
+model = mujoco.MjModel.from_xml_path(str(ROOT/'dependencies/xlerobot/simulation/mujoco/scene.xml'))
 data = mujoco.MjData(model);mujoco.mj_forward(model,data)
 base = model.body('chassis').id
 rotation = data.xmat[base].reshape(3,3)
@@ -78,7 +78,7 @@ for xpositive,ypositive in [(False,False),(False,True),(True,False),(True,True)]
     casters.append({'pivot':pivot.tolist(), 'wheel_offset':(wheel_center-pivot).tolist(),
                     'radius':float(extent[2]/2),'half_width':float(extent[0]/2),
                     'fork_size':pieces['fork'][2].tolist()})
-connector = read(ROOT/'upstream/hardware/XLeRobot 0-3-0 new wheel connector.stl')*.001
+connector = read(ROOT/'dependencies/xlerobot/hardware/XLeRobot 0-3-0 new wheel connector.stl')*.001
 v=connector.reshape(-1,3);lo,hi=v.min(0),v.max(0)
 connector -= np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,lo[2]])
 write(OUT/'cart_connector.stl',connector)

@@ -1,5 +1,5 @@
-[submodule "upstream"]
-	path = upstream
+[submodule "dependencies/xlerobot"]
+	path = dependencies/xlerobot
 	url = https://github.com/Vector-Wangel/XLeRobot.git
 [submodule "dependencies/lekiwi_ros2"]
 	path = dependencies/lekiwi_ros2

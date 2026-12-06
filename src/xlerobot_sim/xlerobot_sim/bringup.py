@@ -1,4 +1,4 @@
-"""Bring up fused wheel and visual odometry with RTAB-Map SLAM."""
+"""Bring up XLeRobot simulation, odometry and optional SLAM and navigation."""
 import sys
 from pathlib import Path
 
@@ -21,6 +21,35 @@ def setup(context):
         return LaunchConfiguration(name).perform(context)
     share = Path(get_package_share_directory('xlerobot_sim'))
     description = description_path()
+    mode, odometry, slam = value('mode'), value('odometry'), value('slam')
+    drive_model = value('drive_model')
+    mapping_scan = mode != 'none' and slam == 'rtabmap'
+    toolbox = mode != 'none' and slam == 'toolbox'
+    publish_mapping_grid = mapping_scan or toolbox
+    # Distinguish maps generated with different drivetrain and odometry models.
+    # Existing databases can still be selected explicitly.
+    world = value('world')
+    # The closed entrance changes observed occupancy for the apartment.
+    scene = 'apartment_closed' if world == 'apartment' else world
+    database = value('database') or str(Path(value('map_dir')) / f"{scene}_{drive_model}_{odometry}_scan.db")
+    if drive_model not in ('planar', 'contact'):
+        raise ValueError('drive_model must be planar or contact')
+    if mode not in ('mapping', 'localization', 'none'):
+        raise ValueError('mode must be mapping, localization, or none')
+    if odometry not in ('wheel', 'rgbd', 'ground_truth'):
+        raise ValueError('odometry must be wheel, rgbd or ground_truth')
+    if drive_model == 'planar' and odometry != 'ground_truth':
+        raise ValueError('planar drive requires ground_truth odometry; select contact for wheel or rgbd')
+    if slam not in ('toolbox', 'rtabmap', 'none'):
+        raise ValueError('slam must be toolbox, rtabmap, or none')
+    if mode != 'none' and slam == 'toolbox' and odometry != 'ground_truth':
+        raise ValueError('slam_toolbox requires ground_truth odometry in this stack')
+    if mode == 'localization' and slam == 'rtabmap' and not Path(database).is_file():
+        raise ValueError('Localization requires an existing RTAB-Map database from a mapping run')
+    if mode == 'localization' and slam == 'toolbox' and not value('map_file'):
+        raise ValueError('slam_toolbox localization requires map_file')
+    if value('nav') == 'true' and mode == 'none':
+        raise ValueError('Navigation needs mapping or localization')
     # Discard only transient I/O from the previous session; preserve maps and assets.
     runtime = Path(value('runtime'))
     io_runtime = Path(value('io_runtime'))
@@ -32,32 +61,6 @@ def setup(context):
         (io_runtime / filename).unlink(missing_ok=True)
         if io_runtime != runtime:
             (runtime / filename).unlink(missing_ok=True)  # remove pre-tmpfs artifacts
-    mode, odometry, slam = value('mode'), value('odometry'), value('slam')
-    mapping_scan = mode != 'none' and slam == 'rtabmap'
-    publish_mapping_grid = mapping_scan or (mode != 'none' and slam == 'toolbox')
-    # Start with grids from the new sensor configuration. Older depth-only
-    # databases can still be selected explicitly for localization.
-    suffix = '_wheel' if odometry == 'wheel' else ''
-    world = value('world')
-    # The closed entrance changes observed occupancy for the apartment.
-    scene = 'apartment_closed' if world == 'apartment' else world
-    database = value('database') or str(Path(value('map_dir')) / f"{scene}{suffix}_scan.db")
-    if mode not in ('mapping', 'localization', 'none'):
-        raise ValueError('mode must be mapping, localization, or none')
-    if odometry not in ('wheel', 'rgbd', 'ground_truth'):
-        raise ValueError('odometry must be wheel, rgbd or ground_truth')
-    if slam not in ('toolbox', 'rtabmap', 'none'):
-        raise ValueError('slam must be toolbox, rtabmap, or none')
-    if mode != 'none' and slam == 'rtabmap' and odometry not in ('wheel', 'rgbd'):
-        raise ValueError('RTAB-Map modes require wheel or RGB-D odometry')
-    if mode != 'none' and slam == 'toolbox' and odometry != 'ground_truth':
-        raise ValueError('slam_toolbox requires ground_truth odometry in this stack')
-    if mode == 'localization' and slam == 'rtabmap' and not Path(database).is_file():
-        raise ValueError('Localization requires an existing RTAB-Map database from a mapping run')
-    if mode == 'localization' and slam == 'toolbox' and not value('map_file'):
-        raise ValueError('slam_toolbox localization requires map_file')
-    if value('nav') == 'true' and mode == 'none':
-        raise ValueError('Navigation needs mapping or localization')
     camera_remaps = [('rgb/image', '/camera/mapping/image_raw'),
                      ('rgb/camera_info', '/camera/mapping/camera_info'),
                      ('depth/image', '/camera/depth_filtered/image_raw'),
@@ -74,7 +77,7 @@ def setup(context):
         'io_runtime': value('io_runtime'), 'world': value('world'),
         'world_assets': value('world_assets'), 'headless': value('headless') == 'true',
         'camera_rate': float(value('camera_rate')), 'use_sim_time': True,
-        'ground_truth_tf': odometry == 'ground_truth'}])
+        'drive_model': drive_model, 'ground_truth_tf': odometry == 'ground_truth'}])
     actions = [
         Node(package='robot_state_publisher', executable='robot_state_publisher',
              parameters=[{'robot_description': control_description(description.read_text(), value('io_runtime')), 'use_sim_time': True}], output='screen'),
@@ -101,7 +104,7 @@ def setup(context):
             manager_env['additional_env'] = {'DYLD_INSERT_LIBRARIES': str(libpython)}
     manager = Node(package='controller_manager', executable='ros2_control_node',
                    name='controller_manager', output='screen', parameters=[controller_file(wheel_tf=odometry == 'wheel',
-                       odom_frame='wheel_odom' if odometry == 'rgbd' else 'odom'),
+                       odom_frame='odom' if odometry == 'wheel' else 'wheel_odom'),
                        {'use_sim_time': True}], **manager_env,
                    remappings=[('~/robot_description', '/robot_description')])
     spawner = Node(package='controller_manager', executable='spawner', output='screen',
@@ -123,7 +126,7 @@ def setup(context):
                           'output_topic': '/base_controller/cmd_vel',
                           'output_topic.stamped': True, 'frame_id': 'base_footprint'}]),
     ]
-    if slam == 'rtabmap' and odometry == 'rgbd':
+    if odometry == 'rgbd':
         actions.append(Node(package='rtabmap_odom', executable='rgbd_odometry',
                             name='rgbd_odometry', parameters=[rgbd_params],
                             remappings=camera_remaps + [('odom', '/visual_odometry')], output='screen'))
@@ -156,19 +159,13 @@ def setup(context):
         actions.append(Node(package='rtabmap_slam', executable='rtabmap', name='rtabmap',
                             parameters=[params], remappings=camera_remaps + grid_remaps,
                             output='screen'))
-    if slam == 'rtabmap' and value('depth_cloud') == 'true':
+    if toolbox or (slam == 'rtabmap' and value('depth_cloud') == 'true'):
         actions.append(Node(package='rtabmap_util', executable='point_cloud_xyzrgb',
                             name='depth_cloud', parameters=[{'use_sim_time': True, 'approx_sync': False,
-                            'qos': 2, 'decimation': 4, 'max_depth': 8.0, 'voxel_size': 0.03}],
+                                         'qos': 2, 'decimation': 1 if toolbox else 4,
+                                         'max_depth': 8.0, 'voxel_size': 0.03}],
                             remappings=camera_remaps[:3]+[('cloud', '/camera/points')], output='screen'))
-    if mode != 'none' and slam == 'toolbox':
-        actions.append(Node(package='depth_image_proc', executable='point_cloud_xyzrgb_node',
-                            name='depth_cloud', output='screen',
-                            parameters=[{'use_sim_time': True}],
-                            remappings=[('rgb/image_rect_color', '/camera/mapping/image_raw'),
-                                        ('rgb/camera_info', '/camera/mapping/camera_info'),
-                                        ('depth_registered/image_rect', '/camera/depth_filtered/image_raw'),
-                                        ('points', '/camera/points')]))
+    if toolbox:
         actions.append(Node(package='pointcloud_to_laserscan', executable='pointcloud_to_laserscan_node',
                             name='pointcloud_to_laserscan', output='screen',
                             parameters=[{'use_sim_time': True, 'target_frame': 'base_footprint',
@@ -179,13 +176,17 @@ def setup(context):
                                          'range_max': 8.0, 'use_inf': True,
                                          'inf_epsilon': 1.0, 'concurrency_level': 0}],
                             remappings=[('cloud_in', '/camera/points'), ('scan', '/scan')]))
-        toolbox_params = [str(share / 'config/slam_toolbox.yaml'),
-                          {'use_sim_time': True, 'mode': mode}]
+        toolbox_params = {'use_sim_time': True, 'mode': mode, 'use_lifecycle_manager': True}
+        executable = 'async_slam_toolbox_node'
         if mode == 'localization':
-            toolbox_params[1]['map_file_name'] = value('map_file')
-        actions.append(Node(package='slam_toolbox', executable='async_slam_toolbox_node',
-                            name='slam_toolbox', output='screen', parameters=toolbox_params,
+            executable = 'localization_slam_toolbox_node'
+            toolbox_params.update(map_file_name=value('map_file'), map_start_pose=[0., 0., 0.])
+        actions.append(Node(package='slam_toolbox', executable=executable, name='slam_toolbox',
+                            output='screen', parameters=[str(share / 'config/slam_toolbox.yaml'), toolbox_params],
                             remappings=[('/map', '/mapping/raw_grid')]))
+        actions.append(Node(package='nav2_lifecycle_manager', executable='lifecycle_manager',
+                            name='lifecycle_manager_slam', output='screen', parameters=[{
+                                'use_sim_time': True, 'autostart': True, 'node_names': ['slam_toolbox']}]))
     nav_config = share / 'config/nav2.yaml'
     if publish_mapping_grid:
         costmap = yaml.safe_load(nav_config.read_text())['global_costmap']['global_costmap']
@@ -222,11 +223,11 @@ def setup(context):
 
 
 def generate_launch_description():
-    defaults = {'upstream': '/workspace/xlerobot/upstream/simulation/mujoco',
+    defaults = {'upstream': '/workspace/xlerobot/dependencies/xlerobot/simulation/mujoco',
                 'runtime': '/workspace/xlerobot/.runtime',
                 'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'apartment',
                 'world_assets': default_assets(), 'headless': 'false',
-                'mode': 'mapping', 'odometry': 'rgbd',
+                'mode': 'mapping', 'drive_model': 'planar', 'odometry': 'ground_truth',
                 'slam': 'rtabmap', 'map_file': '',
                 'camera_rate': '15.0', 'nav': 'true', 'rviz': 'false',
                 'depth_cloud': 'true',

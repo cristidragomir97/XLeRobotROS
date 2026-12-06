@@ -13,9 +13,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ('upstream', 'runtime', 'world', 'world-assets'):
         parser.add_argument('--'+name, required=True)
+    parser.add_argument('--drive-model', choices=('planar', 'contact'), default='planar')
     args = parser.parse_args()
     runtime = Path(args.runtime)
-    scene = prepare_scene(args.upstream, runtime, args.world, args.world_assets or None)
+    scene = prepare_scene(args.upstream, runtime, args.world, args.world_assets or None, drive_model=args.drive_model)
     model = mujoco.MjModel.from_xml_path(str(scene))
     temporary = runtime / 'scene.mjb.tmp'
     mujoco.mj_saveModel(model, str(temporary))

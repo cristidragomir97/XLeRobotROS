@@ -36,7 +36,7 @@ def duration(value):
 class Simulator(Node):
     def __init__(self):
         super().__init__('xlerobot_sim')
-        self.declare_parameter('upstream', '/workspace/xlerobot/upstream/simulation/mujoco')
+        self.declare_parameter('upstream', '/workspace/xlerobot/dependencies/xlerobot/simulation/mujoco')
         self.declare_parameter('runtime', '/workspace/xlerobot/.runtime')
         self.declare_parameter('io_runtime', '/workspace/xlerobot/.runtime')
         self.declare_parameter('world', 'apartment')
@@ -47,13 +47,14 @@ class Simulator(Node):
         self.declare_parameter('camera_width', 640)
         self.declare_parameter('camera_height', 480)
         self.declare_parameter('command_timeout', 0.5)
-        self.declare_parameter('ground_truth_tf', False)
+        self.declare_parameter('drive_model', 'planar')
+        self.declare_parameter('ground_truth_tf', True)
         self.runtime = Path(self.get_parameter('runtime').value)
         self.io_runtime = Path(self.get_parameter('io_runtime').value)
         # The compiler retains large mesh/texture caches. Isolate preparation
         # from the long-lived physics owner and reuse the exact compiled model.
         command = [sys.executable, '-m', 'xlerobot_sim.prepare_model']
-        for parameter in ('upstream', 'runtime', 'world', 'world_assets'):
+        for parameter in ('upstream', 'runtime', 'world', 'world_assets', 'drive_model'):
             command.extend(['--'+parameter.replace('_', '-'), str(self.get_parameter(parameter).value)])
         subprocess.run(command, check=True)
         self.path = self.runtime / 'scene.mjb'
@@ -71,20 +72,20 @@ class Simulator(Node):
             raise ValueError('viewer_rate must be positive')
         self.viewer_period = 1 / self.viewer_rate
         self.clock_pub = self.create_publisher(Clock, '/clock', 10)
-        self.odom_pub = self.create_publisher(Odometry, '/ground_truth/odom', 10)
+        self.truth_pub = self.create_publisher(Odometry, '/ground_truth/odom', 10)
+        self.odom_pub = (self.create_publisher(Odometry, '/odom', 10)
+                         if self.get_parameter('ground_truth_tf').value else None)
         self.imu_pub = self.create_publisher(Imu, '/imu/data', qos_profile_sensor_data)
-        # Reliable camera transport inside the container lets rgbd_odometry use reliable
-        # /odom publishers required by Nav2; sensor-data subscribers remain compatible.
-        self.tf = TransformBroadcaster(self)
+        self.tf = TransformBroadcaster(self) if self.odom_pub is not None else None
         self.exchange = ControlExchange(self.io_runtime / 'control.bin', self.robot)
         self.get_logger().info('MuJoCo physics/sensors ready; ros2_control owns joint and wheel commands.')
 
     def publish_state(self):
-        model, data = self.robot.model, self.robot.data
+        data = self.robot.data
         now = stamp(data.time)
         self.exchange.update()
         self.clock_pub.publish(Clock(clock=now))
-        p, yaw = self.robot.pose()
+        p, _ = self.robot.pose()
         lin, ang = self.robot.twist()
         odom = Odometry()
         odom.header.stamp = now
@@ -96,8 +97,13 @@ class Simulator(Node):
         odom.pose.pose.orientation.w, odom.pose.pose.orientation.x, odom.pose.pose.orientation.y, odom.pose.pose.orientation.z = map(float, q)
         odom.twist.twist.linear.x, odom.twist.twist.linear.y, odom.twist.twist.linear.z = map(float, lin)
         odom.twist.twist.angular.x, odom.twist.twist.angular.y, odom.twist.twist.angular.z = map(float, ang)
-        self.odom_pub.publish(odom)
-        if self.get_parameter('ground_truth_tf').value:
+        # Ideal measured state, with a finite near-zero variance on each axis.
+        covariance = [1e-9 if i % 7 == 0 else 0.0 for i in range(36)]
+        odom.pose.covariance = covariance
+        odom.twist.covariance = covariance
+        self.truth_pub.publish(odom)
+        if self.odom_pub is not None:
+            self.odom_pub.publish(odom)
             tf = TransformStamped()
             tf.header = odom.header
             tf.child_frame_id = 'base_footprint'

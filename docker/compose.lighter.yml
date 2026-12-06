@@ -4,7 +4,7 @@ services:
     image: xlerobot:jazzy-lighter
     devices: !reset []
     volumes: !override
-      - ./.runtime/lean:/run/xlerobot
+      - ../.runtime/lean:/run/xlerobot
     environment:
       XLEROBOT_CONTAINER_VIEWER: "false"
       GALLIUM_DRIVER: zink

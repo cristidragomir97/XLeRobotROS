@@ -10,10 +10,10 @@ for the original robot, its mechanical design, meshes, kinematic descriptions
 and simulation. The cart, arm mounts, head assembly and wrist-camera visuals
 in this stack come from their upstream assets.
 
-The original repository is retained in [`upstream/`](../upstream), pinned at
+The original repository is retained in [`dependencies/xlerobot/`](../dependencies/xlerobot), pinned at
 `b017b5e6354bd9f61f4247a920c72622ca0aade0`, with its
-[Apache-2.0 license](../upstream/LICENSE). For research using XLeRobot, please use
-[the authors' upstream citation](../upstream/README.md#citation), preserving its
+[Apache-2.0 license](../dependencies/xlerobot/LICENSE). For research using XLeRobot, please use
+[the authors' upstream citation](../dependencies/xlerobot/README.md#citation), preserving its
 full author list.
 
 ## Aditya Kamath — LeKiwi ROS 2 and STS Hardware Interface

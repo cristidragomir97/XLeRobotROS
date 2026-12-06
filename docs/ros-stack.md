@@ -30,19 +30,33 @@ Upstream repositories stay as pinned submodules; the integration lives in `src/`
 | `/camera/depth_filtered/image_raw` | Same 320 × 240 depth with robot pixels masked; used for SLAM and obstacle clouds |
 | `/camera/points` | Registered RGB-D point cloud |
 | `/imu/data` | Ideal base IMU orientation, angular velocity and specific force |
-| `/odom` | Fused wheel and visual odometry in the default configuration |
+| `/odom` | Canonical odometry from the selected source. The default is measured MuJoCo state. |
 | `/visual_odometry` | RGB-D visual estimates used by the odometry filter |
-| `/base_controller/odom` | Measured wheel odometry used by the odometry filter |
+| `/base_controller/odom` | Private controller odometry in ground-truth and RGB-D modes |
 | `/mapping/raw_grid` | RTAB-Map occupancy grid from RGB-D and the simulated base-height range scan |
 | `/map` | Display grid with the current footprint masked |
-| `/ground_truth/odom` | MuJoCo pose diagnostic, never the default TF owner |
+| `/ground_truth/odom` | Measured MuJoCo pose and twist in all modes |
 | `/clock` | Simulation clock; all ROS consumers use simulation time |
 
-RTAB-Map publishes `map -> odom`. The odometry filter publishes
-`odom -> base_footprint` and combines changes in visual pose with measured
-wheel velocities. Wheel measurements keep the estimate current through
-short gaps in visual tracking. Set `odometry:=wheel` to use the wheel
-controller directly for `odom -> base_footprint` and `/odom`.
+RTAB-Map and SLAM Toolbox consume externally supplied odometry and own
+`map → odom`. The latter uses `/scan` from the robot-filtered RGB-D point cloud and
+currently requires ground-truth odometry. RTAB-Map preserves RGB-D and simulated
+base-height scan mapping across all three odometry sources.
+
+| Drive model | Odometry | Owner of `/odom` and `odom → base_footprint` |
+|---|---|---|
+| `planar` or `contact` | `ground_truth` | MuJoCo simulator |
+| `contact` | `wheel` | Wheel controller |
+| `contact` | `rgbd` | Wheel/visual odometry EKF |
+
+Ground-truth mode publishes `/odom` and `/ground_truth/odom` from one physics
+sample. Pose is relative to the initial footprint, twist is expressed at that
+footprint in its body frame, and the same simulation timestamp stamps the
+TF and both messages. The simulator publishes at 100 Hz of advancing simulation
+time, with `1e-9` on the pose and twist covariance diagonals to represent
+ideal measured state. SLAM corrections affect `map → odom`, leaving the local
+odometry stream continuous. The RGB-D odometry process and EKF are only needed
+with `odometry:=rgbd`.
 
 Original arm joint names are `Rotation_L`, `Pitch_L`, `Elbow_L`, `Wrist_Pitch_L`,
 `Wrist_Roll_L`, `Jaw_L`, with `_R` for the other arm. Head joint names are
@@ -65,11 +79,11 @@ ros2 action send_goal \
 
 ## Packages and control
 
-`dependencies/lekiwi_ros2` is a second pinned submodule, at
+`dependencies/lekiwi_ros2` is pinned at
 `ba338c74def07b3e76c5095451d59876eee8d57f`. Its STS driver submodule is pinned by
-that repository at `2d0eccd931262ab9d4469206ae0b2d05947785a4`. Victor Wang's
-`upstream` remains independent and unchanged. Build scripts initialize only the
-required STS nested submodule and select these upstream packages:
+that repository at `2d0eccd931262ab9d4469206ae0b2d05947785a4`.
+Victor Wang's source is pinned at `dependencies/xlerobot`. The image builds
+these selected packages from the LeKiwi checkout:
 
 | Package | How XLeRobot uses it |
 |---|---|
@@ -104,6 +118,13 @@ rendering out of the controller feedback loop. The container viewer reads the
 read-only live state stream. MuJoCo is pinned to 3.13.0 to match the selected LeKiwi
 simulation package.
 
-The base moves through wheel/ground contacts. The STS driver is available, but
-a physical configuration still needs actual bus ports, motor
-IDs, direction/zero calibration and limits. No physical servo bus is opened by the Compose simulator.
+The planar drive applies force-limited velocity actuators to the two slides and
+yaw hinge in MuJoCo. Wheel joint feedback reflects animation driven by actual
+planar body velocity and is synthetic in planar mode. Contact mode retains
+wheel traction, passive omniwheel rollers and passive cart casters. Both modes
+use the same ROS controller, joint names, differential command limits and
+shared-memory watchdog.
+
+A physical configuration still needs actual bus ports, motor IDs, direction
+and zero calibration, and limits. The Compose simulator opens no physical
+servo bus.

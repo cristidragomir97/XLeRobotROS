@@ -28,7 +28,7 @@ def main():
     sources = [('cart_connector', ROOT/'src/xlerobot_description/cart_meshes/cart_connector.stl', 6000)]
     for ending in ('', '-1', '-2'):
         name = '4-Omni-Directional-Wheel_Single_Body-v1'+ending
-        sources.append((name, ROOT/'upstream/simulation/mujoco/assets'/f'simplify_{name}.stl', 16000))
+        sources.append((name, ROOT/'dependencies/xlerobot/simulation/mujoco/assets'/f'simplify_{name}.stl', 16000))
     records=[]
     for name, source, target in sources:
         mesh=trimesh.load_mesh(source, process=True)

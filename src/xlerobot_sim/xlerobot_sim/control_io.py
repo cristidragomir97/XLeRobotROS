@@ -48,7 +48,7 @@ class ControlExchange:
             command = np.frombuffer(self.memory, dtype='<f8', count=len(self.names), offset=1080).copy()
             if seq != struct.unpack_from('<Q', self.memory, 24)[0]:
                 continue
-            active = bool(enabled and seq and age < .5 and np.isfinite(command).all())
+            active = bool(enabled and seq and 0. <= age < .5 and np.isfinite(command).all())
             break
         if active:
             self.robot.set_positions(self.names[3:], command[3:])

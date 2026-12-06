@@ -1,9 +1,8 @@
 name: xlerobot
 services:
   robot:
-    image: ${XLEROBOT_IMAGE:-xlerobot:jazzy}
     build:
-      context: .
+      context: ..
       dockerfile: docker/Dockerfile
     init: true
     stop_signal: SIGINT
@@ -18,10 +17,14 @@ services:
       - runtime:=/run/xlerobot
       - io_runtime:=/run/xlerobot-io
       - map_dir:=/var/lib/xlerobot/maps
-      - upstream:=/opt/xlerobot_ws/upstream/simulation/mujoco
+      - upstream:=/opt/xlerobot_ws/dependencies/xlerobot/simulation/mujoco
       - world_assets:=/opt/xlerobot-assets/robocasa
       - world:=${XLEROBOT_WORLD:-apartment}
-      - odometry:=${XLEROBOT_ODOMETRY:-rgbd}
+      - drive_model:=${XLEROBOT_DRIVE_MODEL:-planar}
+      - odometry:=${XLEROBOT_ODOMETRY:-ground_truth}
+      - slam:=${XLEROBOT_SLAM:-rtabmap}
+      - database:=${XLEROBOT_DATABASE:-}
+      - map_file:=${XLEROBOT_MAP_FILE:-}
       - mode:=${XLEROBOT_MODE:-mapping}
       - nav:=${XLEROBOT_NAV:-true}
       - camera_rate:=${XLEROBOT_CAMERA_RATE:-15.0}
@@ -40,7 +43,7 @@ services:
     devices:
       - /dev/dxg:/dev/dxg
     volumes:
-      - ./.runtime/lean:/run/xlerobot
+      - ../.runtime/lean:/run/xlerobot
       - /usr/lib/wsl:/usr/lib/wsl:ro
       - /tmp/.X11-unix:/tmp/.X11-unix:ro
     tmpfs:

@@ -29,5 +29,16 @@ jobs:
           file: docker/Dockerfile
           tags: xlerobot:jazzy
           push: false
+          load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+      - name: Check both drivetrains and viewer and camera contracts
+        run: |
+          docker run --rm --network none \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/source,readonly" \
+            xlerobot:jazzy bash -ec '
+              cd /source
+              python3 checks/check_model.py
+              python3 -m unittest discover -s checks -p "test_*.py"
+            '

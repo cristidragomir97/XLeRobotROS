@@ -42,7 +42,7 @@
     },
     {
       "name": "4-Omni-Directional-Wheel_Single_Body-v1",
-      "source": "upstream/simulation/mujoco/assets/simplify_4-Omni-Directional-Wheel_Single_Body-v1.stl",
+      "source": "dependencies/xlerobot/simulation/mujoco/assets/simplify_4-Omni-Directional-Wheel_Single_Body-v1.stl",
       "source_sha256": "24ea4d76e20b8eb2b5d4a30328988007aa3be29936285f3cc254ddac6c6f5bb7",
       "file": "4-Omni-Directional-Wheel_Single_Body-v1.stl",
       "sha256": "31ccd25945a8fa23a9cbd09e175e1b7b4dff70f47ba2316ad56bbc610b813122",
@@ -76,7 +76,7 @@
     },
     {
       "name": "4-Omni-Directional-Wheel_Single_Body-v1-1",
-      "source": "upstream/simulation/mujoco/assets/simplify_4-Omni-Directional-Wheel_Single_Body-v1-1.stl",
+      "source": "dependencies/xlerobot/simulation/mujoco/assets/simplify_4-Omni-Directional-Wheel_Single_Body-v1-1.stl",
       "source_sha256": "24ea4d76e20b8eb2b5d4a30328988007aa3be29936285f3cc254ddac6c6f5bb7",
       "file": "4-Omni-Directional-Wheel_Single_Body-v1-1.stl",
       "sha256": "31ccd25945a8fa23a9cbd09e175e1b7b4dff70f47ba2316ad56bbc610b813122",
@@ -110,7 +110,7 @@
     },
     {
       "name": "4-Omni-Directional-Wheel_Single_Body-v1-2",
-      "source": "upstream/simulation/mujoco/assets/simplify_4-Omni-Directional-Wheel_Single_Body-v1-2.stl",
+      "source": "dependencies/xlerobot/simulation/mujoco/assets/simplify_4-Omni-Directional-Wheel_Single_Body-v1-2.stl",
       "source_sha256": "24ea4d76e20b8eb2b5d4a30328988007aa3be29936285f3cc254ddac6c6f5bb7",
       "file": "4-Omni-Directional-Wheel_Single_Body-v1-2.stl",
       "sha256": "31ccd25945a8fa23a9cbd09e175e1b7b4dff70f47ba2316ad56bbc610b813122",
