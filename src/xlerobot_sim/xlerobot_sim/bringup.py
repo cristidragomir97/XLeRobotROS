@@ -7,7 +7,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction, TimerAction, RegisterEventHandler, EmitEvent
 from launch.event_handlers import OnProcessExit
 from launch.events import Shutdown
-from launch.substitutions import LaunchConfiguration
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration
 from launch_ros.actions import Node
 import yaml
 from xlerobot_sim.world import default_assets
@@ -228,10 +228,11 @@ def generate_launch_description():
                 'io_runtime': '/workspace/xlerobot/.runtime', 'world': 'apartment',
                 'world_assets': default_assets(), 'headless': 'false',
                 'mode': 'mapping', 'drive_model': 'planar', 'odometry': 'ground_truth',
-                'slam': 'rtabmap', 'map_file': '',
+                'slam': 'rtabmap', 'map_file': EnvironmentVariable('XLEROBOT_MAP_FILE', default_value=''),
                 'camera_rate': '15.0', 'nav': 'true', 'rviz': 'false',
                 'depth_cloud': 'true',
-                'database': '', 'map_dir': '/workspace/xlerobot/.runtime'}
+                'database': EnvironmentVariable('XLEROBOT_DATABASE', default_value=''),
+                'map_dir': '/workspace/xlerobot/.runtime'}
     return LaunchDescription([*[DeclareLaunchArgument(k, default_value=v)
                                for k, v in defaults.items()],
                                OpaqueFunction(function=setup)])

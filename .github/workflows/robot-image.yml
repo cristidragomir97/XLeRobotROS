@@ -33,6 +33,11 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      - name: Check the default Compose launch arguments
+        run: |
+          mapfile -t launch_command < <(docker compose -f docker/compose.yml config --format json | jq -r '.services.robot.command[]')
+          docker run --rm --network none xlerobot:jazzy "${launch_command[@]}" --show-args
+
       - name: Check both drivetrains and viewer and camera contracts
         run: |
           docker run --rm --network none \
